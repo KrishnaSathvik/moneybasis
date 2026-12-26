@@ -20,7 +20,7 @@ export function CalculatorSeoArticle({
           <h2>What the words mean</h2>
           <dl className={`mt-6 grid gap-5 sm:grid-cols-2 ${terms.length >= 4 ? "lg:grid-cols-4" : terms.length === 3 ? "lg:grid-cols-3" : ""}`}>
             {terms.map((item) => (
-              <div key={item.term} className="border-t-2 border-primary/30 pt-4">
+              <div key={item.term} className="border-t border-border pt-4">
                 <dt className="font-semibold">{item.term}</dt>
                 <dd className="mt-2 text-sm leading-6 text-muted">{item.meaning}</dd>
               </div>

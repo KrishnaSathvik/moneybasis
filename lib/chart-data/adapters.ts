@@ -7,5 +7,5 @@ export { mortgageChart } from "./mortgage";
 export { netWorthChart, netWorthProjection } from "./net-worth";
 export { rentBuyChart } from "./rent-vs-buy";
 export { retirementChart } from "./retirement";
-export { salaryChart } from "./salary";
+export { payBreakdown } from "./salary";
 export { savingsChart } from "./savings-goal";

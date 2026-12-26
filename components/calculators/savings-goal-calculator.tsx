@@ -130,7 +130,6 @@ export function SavingsGoalCalculator() {
                   { key: "deposits", label: "You added" },
                   { key: "growth", label: "Growth", tone: "growth" },
                   { key: "balance", label: "Total" },
-                  { key: "progress", label: "Of your goal" },
                 ]}
                 previewCount={5}
                 expandLabel="Show every year"
@@ -138,15 +137,13 @@ export function SavingsGoalCalculator() {
                   const months = Math.round(point.year * 12);
                   const deposited = result.monthlyRequired * months;
                   const growth = point.value - alreadySaved - deposited;
-                  const progress = point.goal > 0 ? (point.value / point.goal) * 100 : 0;
                   return {
                     key: `Month ${months}`,
                     cells: {
                       period: months === 0 ? "Today" : months % 12 === 0 ? `Year ${months / 12}` : `Month ${months}`,
-                      deposits: moneyCell(deposited, false),
-                      growth: moneyCell(growth, false),
-                      balance: moneyCell(point.value, false),
-                      progress: `${progress.toFixed(0)}%`,
+                      deposits: moneyCell(deposited),
+                      growth: moneyCell(growth),
+                      balance: moneyCell(point.value),
                     },
                   };
                 })}

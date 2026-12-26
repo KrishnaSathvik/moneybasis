@@ -348,7 +348,7 @@ function RetirementProjectionTable({
           key: `${row.phase}-${row.age}`,
           cells: {
             age: row.age % 1 === 0 ? row.age : `About ${Math.floor(row.age)}`,
-            value: moneyCell(row.value, false),
+            value: moneyCell(row.value),
           },
         }))}
       />

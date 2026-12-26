@@ -342,7 +342,7 @@ function DebtMonthlyBalances({ series }: { series: { month: number; total: numbe
         ]}
         rows={rows.map((row) => ({
           key: `Month ${row.month}`,
-          cells: { month: row.month, total: moneyCell(row.total, false) },
+          cells: { month: row.month, total: moneyCell(row.total) },
         }))}
       />
     </div>

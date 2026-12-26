@@ -6,7 +6,6 @@ const cases = [
   {slug:'retirement', input:'#savings', value:'35000', initial:'$25,000'},
   {slug:'savings-goal', input:'#saved', value:'7000', initial:'$5,000'},
   {slug:'budget', input:'#income', value:'6000', initial:'$1,500'},
-  {slug:'salary-hourly', input:'#salary', value:'85000', initial:'$75,000'},
   {slug:'loan-payoff', input:'#balance', value:'30000', initial:'$25,000'},
   {slug:'credit-card-payoff', input:'#balance', value:'6000', initial:'$5,000'},
   {slug:'debt-snowball', input:'#budget', value:'900', initial:'$18,700'},

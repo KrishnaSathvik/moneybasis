@@ -24,7 +24,7 @@ export const guidePreviews: Record<string, GuidePreview> = {
   'savings-rate-vs-cash-flow': { context: 'Saving $500 of $5,000', values: [row('Savings rate', '10%')] },
   'debt-snowball-vs-avalanche': { context: 'Which debt to pay first', values: [row('Snowball', 'Smallest balance'), row('Avalanche', 'Highest rate')] },
   'loan-prepayments': { context: 'Paying off $10,000 at 12%', values: [row('$300 a month', '41 months'), row('$400 a month', '29 months')] },
-  'net-worth': { context: 'An example', values: [row('You own', '$357,000'), row('You owe', '$240,000'), row('Net worth', '$117,000')] },
+  'net-worth': { context: 'A home with a mortgage', values: [row('You own', '$357,000'), row('You owe', '$240,000'), row('Net worth', '$117,000')] },
   'four-percent-rule': { context: '4% of $750,000', values: [row('First year', '$30,000'), row('A month', '$2,500')] },
   'how-much-do-i-need-to-retire': { context: 'To get $3,000 a month', values: [row('You’d need about', money('retireNeed.target4'))] },
   'emergency-fund': { context: 'If your bills are $3,200 a month', values: [row('3 months', '$9,600'), row('6 months', '$19,200')] },

@@ -139,7 +139,7 @@ export function MortgageCalculator() {
                 ]}
               />
           <fieldset className="space-y-4 border-t border-border pt-5">
-            <legend className="float-left mb-1 w-full text-sm font-semibold">Taxes, insurance &amp; fees <span className="font-normal text-muted">(optional)</span></legend>
+            <legend className="float-left mb-4 w-full text-sm font-semibold">Taxes, insurance &amp; fees <span className="font-normal text-muted">(optional)</span></legend>
             <NumberField id="tax" label="Property tax a year" prefix="$" value={annualPropertyTax} onChange={setAnnualPropertyTax} />
             <NumberField id="ins" label="Home insurance a year" prefix="$" value={annualInsurance} onChange={setAnnualInsurance} />
             <NumberField id="hoa" label="HOA a month" prefix="$" value={monthlyHoa} onChange={setMonthlyHoa} />

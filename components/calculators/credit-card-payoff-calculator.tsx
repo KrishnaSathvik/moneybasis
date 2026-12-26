@@ -148,7 +148,7 @@ export function CreditCardPayoffCalculator() {
                       { label: "Total interest you’ll pay", value: interestCell(chosen) },
                       ...(interestSaved !== null && monthsSaved !== null && interestSaved > 0 && monthsSaved > 0
                         ? [
-                            { label: "Saved, next to paying the minimum", value: formatMoney(interestSaved), tone: "positive" as const },
+                            { label: "Saved, compared to the minimum", value: formatMoney(interestSaved), tone: "positive" as const },
                             { label: "Done sooner by", value: formatDurationLong(monthsSaved), tone: "positive" as const },
                           ]
                         : []),

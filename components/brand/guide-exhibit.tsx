@@ -24,7 +24,7 @@ function LineChart({ exhibit: e, id }: { exhibit: Exhibit; id: string }) {
   const top = step * steps;
   const first = Number(e.rows[0][0]);
   const last = Number(e.rows.at(-1)![0]);
-  const x = (value: number) => 62 + ((value - first) / (last - first || 1)) * 640;
+  const x = (value: number) => 88 + ((value - first) / (last - first || 1)) * 610;
   const y = (value: number) => 258 - (value / top) * 236;
   const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 });
   return (
@@ -37,18 +37,18 @@ function LineChart({ exhibit: e, id }: { exhibit: Exhibit; id: string }) {
           </span>
         ))}
       </div>
-      <svg viewBox="0 0 720 306" role="img" aria-labelledby={`${id}-chart-title`} className="mt-4 block h-auto w-full">
+      <svg viewBox="0 0 720 306" role="img" aria-labelledby={`${id}-chart-title`} className="mt-4 block h-auto w-full max-w-[760px]">
         <title id={`${id}-chart-title`}>{`${e.title}. The numbers are listed below the chart.`}</title>
         {Array.from({ length: steps + 1 }, (_, index) => index * step).map((amount) => (
           <g key={amount}>
-            <line x1="62" x2="702" y1={y(amount)} y2={y(amount)} stroke="var(--border)" />
-            <text x="54" y={y(amount) + 5} textAnchor="end" fill="var(--muted)" className="guide-chart-text">{short.format(amount)}</text>
+            <line x1="88" x2="698" y1={y(amount)} y2={y(amount)} stroke="var(--border)" />
+            <text x="80" y={y(amount) + 5} textAnchor="end" fill="var(--muted)" className="guide-chart-text">{short.format(amount)}</text>
           </g>
         ))}
         {e.rows.map((row) => (
           <text key={String(row[0])} x={x(Number(row[0]))} y="280" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{row[0]}</text>
         ))}
-        <text x="382" y="302" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{e.columns[0]}</text>
+        <text x="393" y="302" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{e.columns[0]}</text>
         {e.series.map((column, index) => (
           <g key={column}>
             <polyline points={e.rows.map((row) => `${x(Number(row[0]))},${y(Number(row[column]))}`).join(" ")} fill="none" stroke={colors[index % 2]} strokeWidth="3" />

@@ -10,7 +10,7 @@ export function GuideCalculatorCTA({ guide, calculator }: { guide: GuideDefiniti
       <h2>Try it with your numbers</h2>
       <p>We’ll fill in the example from this page. Change any number to see what happens.</p>
       <Link href={`${calculator.href}?share=${encodeSharePayload(guide.tryIt)}`} rel="nofollow" prefetch={false} className="guide-cta-button">
-        Open the {calculator.name}
+        Open the calculator
       </Link>
       {guide.otherCalculators.length ? (
         <p className="guide-cta-related">

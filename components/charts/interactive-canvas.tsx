@@ -8,6 +8,14 @@ import { temporalTickLimit, temporalTickStep } from '@/lib/chart-data/ticks';
 import { readChartTheme, seriesColor, withAlpha } from '@/lib/chart-theme';
 const axisMoney = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value);
 
+/** "Now", "10 years". A last tick that isn't a whole year is rounded, or dropped if that repeats a label. */
+function timeLabel(value: number, unit: 'month' | 'year', ticks: { value: number }[]) {
+  const whole = Math.round(value);
+  if (whole === 0) return value === 0 ? 'Now' : '';
+  if (whole !== value && ticks.some((tick) => tick.value === whole)) return '';
+  return `${whole} ${unit}${whole === 1 ? '' : 's'}`;
+}
+
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, LineController, BarController, DoughnutController, Filler);
 type Kind = 'line' | 'bar' | 'doughnut';
 type Datum = number | null | { x: number; y: number | null };
@@ -41,7 +49,7 @@ export default function ChartCanvas({ view, selected, onSelect }: { view: ChartV
     const xMax = (view.points.at(-1)?.x ?? view.points.length - 1);
     const xSpan = (xMax - xMin) / timeUnit;
     const xStep = temporalTickStep(xSpan, xTicks);
-    const yTicks = compact ? 3 : 5;
+    const yTicks = 5;
     const plotted = view.columns.map((c, index) => ({ ...c, index })).filter(c => c.plot !== false);
     const datasets = plotted.map((column, i) => {
       const ink = seriesColor(column.tone, i, theme);
@@ -78,7 +86,7 @@ export default function ChartCanvas({ view, selected, onSelect }: { view: ChartV
         onClick: (_event, elements) => { if (elements[0]) onSelect(elements[0].index, true); },
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         ...(donut ? { cutout: '62%' } : { scales: {
-          x: { type: line ? 'linear' : horizontal ? 'linear' : 'category', ...(line ? { min: xMin / timeUnit, max: xMax / timeUnit } : {}), stacked: view.stacked, grid: { display: horizontal, color: grid }, ticks: { color: tick, font: tickFont, maxTicksLimit: horizontal ? 3 : xTicks, ...(line ? { stepSize: xStep, autoSkip: false } : {}), maxRotation: 0, ...(horizontal ? { callback: (v: string | number) => axisMoney(Number(v)) } : line ? { callback: (v: string | number) => monthly ? `${Number(Number(v).toFixed(1))}${timeUnit === 12 ? 'y' : 'mo'}` : view.points[0]?.label.startsWith('Age') ? `${Number(Number(v).toFixed(1))}` : `${Number(Number(v).toFixed(1))}y` } : {}) } },
+          x: { type: line ? 'linear' : horizontal ? 'linear' : 'category', ...(line ? { min: xMin / timeUnit, max: xMax / timeUnit } : {}), stacked: view.stacked, grid: { display: horizontal, color: grid }, ticks: { color: tick, font: tickFont, maxTicksLimit: horizontal ? 3 : xTicks, ...(line ? { stepSize: xStep, autoSkip: false } : {}), maxRotation: 0, ...(horizontal ? { callback: (v: string | number) => axisMoney(Number(v)) } : line ? { callback: function (this: { ticks: { value: number }[] }, v: string | number) { return view.points[0]?.label.startsWith('Age') ? `${Number(Number(v).toFixed(1))}` : timeLabel(Number(v), monthly && timeUnit === 1 ? 'month' : 'year', this.ticks); } } : {}) } },
           y: { stacked: view.stacked, beginAtZero: true, grid: { display: !horizontal, color: grid }, ticks: { color: tick, font: tickFont, maxTicksLimit: horizontal ? (compact ? 6 : 10) : yTicks, ...(!horizontal ? { callback: (v: string | number) => axisMoney(Number(v)) } : { callback: function(value: string | number) { const label = view.points[Number(value)]?.label ?? ''; return label.length > 17 ? `${label.slice(0, 15)}…` : label; } }) } },
         } }),
       },

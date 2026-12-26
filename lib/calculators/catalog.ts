@@ -307,8 +307,8 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     href: "/calculators/debt-snowball",
     name: "Debt Snowball Calculator",
     shortName: "Debt Snowball",
-    description: "For more than one debt: see which to pay first and when you’ll be debt-free.",
-    subtitle: "Got more than one debt? List them to see which to pay first and when you’ll be debt-free.",
+    description: "For more than one debt: see which to pay first and when you’ll be done.",
+    subtitle: "Got more than one debt? List them to see which to pay first and when you’ll be done.",
     title: "Debt Snowball Calculator — Debt Payoff Planner | MoneyBasis",
     metaDescription:
       "List all your debts and see which to pay off first, when you’ll be debt-free, and whether the snowball or avalanche method saves you more.",

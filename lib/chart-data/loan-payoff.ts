@@ -40,7 +40,7 @@ export function loanChart(result: LoanPayoffResult): ChartModel {
         values: same ? [point.standardBalance] : [point.standardBalance, point.extraBalance, point.standardBalance - point.extraBalance],
       })),
       markers: [
-        { index: 0, label: "Start", chip: "Start", emphasis: true, style: "solid" },
+        { index: 0, label: "Start", emphasis: true, style: "solid" },
         ...(same ? payoff(result.standard, "Paid off", `Paid off: month ${result.standard.months}`) : payoff(result.standard, "Paid off without extra", `Without extra: month ${result.standard.months}`)),
         ...(same ? [] : payoff(result.accelerated, "Paid off with extra", `With extra: month ${result.accelerated.months}`)),
       ],

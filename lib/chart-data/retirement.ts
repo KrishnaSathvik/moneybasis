@@ -26,8 +26,8 @@ export function retirementChart(result: RetirementResult): ChartModel {
           values: [point.value, point.contributed ?? null, point.growth ?? null],
         })),
         markers: [
-          { index: 0, label: "Current age", chip: `Now: ${accumulation[0]?.age ?? ""}`, emphasis: true, style: "solid" },
-          { index: accumulation.length - 1, label: "Retirement", chip: `Retire: ${last.age}`, emphasis: true, style: "solid" },
+          { index: 0, label: "Current age", emphasis: true, style: "solid" },
+          { index: accumulation.length - 1, label: "Retirement", emphasis: true, style: "solid" },
         ],
       },
       {
@@ -44,8 +44,8 @@ export function retirementChart(result: RetirementResult): ChartModel {
           values: [point.value, point.annualSpending ?? null],
         })),
         markers: [
-          { index: 0, label: "Retirement", chip: `Retire: ${drawdown[0]?.age ?? ""}`, emphasis: true, style: "solid" },
-          { index: drawdown.length - 1, label: depleted ? `Savings run out · age ${Math.floor(drawdown.at(-1)!.age)}` : `Age ${drawdown.at(-1)!.age}`, chip: depleted ? `Runs out: age ${Math.floor(drawdown.at(-1)!.age)}` : `Age ${drawdown.at(-1)!.age}`, emphasis: true, style: "dashed" },
+          { index: 0, label: "Retirement", emphasis: true, style: "solid" },
+          { index: drawdown.length - 1, label: depleted ? `Savings run out · age ${Math.floor(drawdown.at(-1)!.age)}` : `Age ${drawdown.at(-1)!.age}`, ...(depleted ? { chip: `Runs out: age ${Math.floor(drawdown.at(-1)!.age)}` } : {}), emphasis: true, style: "dashed" },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, salaryChart, netWorthChart, netWorthProjection, rentBuyChart, creditCardChart } from '@/lib/chart-data/adapters';
+import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, payBreakdown, netWorthChart, netWorthProjection, rentBuyChart, creditCardChart } from '@/lib/chart-data/adapters';
 import { calculateMortgage } from '@/lib/calculators/mortgage';
 import { calculateInvestment } from '@/lib/calculators/investment';
 import { calculateRetirement } from '@/lib/calculators/retirement';
@@ -49,7 +49,7 @@ it('retirement separates phases, exposes lossless tooltip fields and marks deple
   expect(retirementChart(r).summary).toMatch(/It runs out around age/);
 });
 
-it('savings retains yearly engine values, signed growth and only reached milestones', () => {
+it('savings retains yearly engine values, signed growth and only today and the goal date marked', () => {
   const r = calculateSavingsGoal({ goalAmount: 10000, alreadySaved: 1000, years: 1.5, annualReturnPercent: -12 });
   const v = savingsChart(r).views[0];
   const yearly = r.series.filter((p, i, series) => i === 0 || i === series.length - 1 || Number.isInteger(p.year));
@@ -59,9 +59,7 @@ it('savings retains yearly engine values, signed growth and only reached milesto
   expect(v.points.at(-1)!.label).toBe('Year 1.5');
   expect(v.markers![0]).toMatchObject({ label: 'Today', index: 0, emphasis: true });
   expect(v.markers!.at(-1)).toMatchObject({ label: 'Goal date', index: v.points.length - 1, emphasis: true });
-  expect(v.markers!.filter((m) => m.label.includes('%')).map((m) => m.index)).toEqual(
-    r.milestones.filter((m) => m.year !== null).map((m) => yearly.findIndex((p) => p.year === m.year)).filter((index) => index > 0 && index < yearly.length - 1),
-  );
+  expect(v.markers).toHaveLength(2);
 });
 
 it('loan uses paired engine balances including post-payoff zero and horizon states', () => {
@@ -95,17 +93,14 @@ it('budget category aggregation reconciles and deficit remains signed', () => {
   expect(zero.views[0].points[0].values[2]).toBeNull();
 });
 
-it('salary stacked segments reconcile to gross without a state tax series', () => {
+it('salary parts add up to a year of pay, with no state tax', () => {
   const r = calculateSalary({ mode: 'salary', annualSalary: 75000, hoursPerWeek: 40, weeksPerYear: 52, filingStatus: 'single', traditional401k: 10000, healthInsurance: 2000, taxYear: 2026 });
-  const [pay] = salaryChart(r).views;
-  const plotted = pay.columns.map((column, index) => ({ column, index })).filter((item) => item.column.plot !== false);
-  expect(salaryChart(r).views).toHaveLength(1);
-  expect(plotted.reduce((sum, item) => sum + Number(pay.points[0].values[item.index]), 0)).toBeCloseTo(r.annualSalary, 8);
-  expect(pay.points[0].values).toContain(r.netAnnual);
-  expect(pay.points[0].values).toContain(r.federalTax);
-  expect(pay.points[0].values).toContain(r.socialSecurity);
-  expect(pay.points.some((p) => /state/i.test(p.label))).toBe(false);
-  expect(pay.columns.some((column) => /state/i.test(column.label))).toBe(false);
+  const parts = payBreakdown(r);
+  expect(parts.reduce((sum, part) => sum + part.amount, 0)).toBeCloseTo(r.annualSalary, 8);
+  expect(parts[0]).toEqual({ label: 'Take-home pay', amount: r.netAnnual });
+  expect(parts.map((part) => part.label).join(' ')).not.toMatch(/state/i);
+  const high = calculateSalary({ mode: 'salary', annualSalary: 400000, hoursPerWeek: 40, weeksPerYear: 52, filingStatus: 'single', taxYear: 2027 });
+  expect(payBreakdown(high).reduce((sum, part) => sum + part.amount, 0)).toBeCloseTo(400000, 6);
 });
 
 it('net worth separates snapshot composition and projection with assets and liabilities', () => {

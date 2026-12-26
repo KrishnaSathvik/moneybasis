@@ -1,12 +1,10 @@
 "use client";
 
-import { InteractiveChart } from "@/components/charts/interactive-chart";
-import { salaryChart } from "@/lib/chart-data/adapters";
+import { payBreakdown } from "@/lib/chart-data/adapters";
 
 import { evaluateCalculation } from "@/lib/calculation-result";
 import { useMemo, useState } from "react";
 import { CalculatorActions, CalculatorFrame } from "@/components/calculator/frame";
-import { BreakdownList, ResultDetailSection, moneyCell } from "@/components/calculator/result-detail";
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
@@ -67,7 +65,6 @@ export function SalaryCalculator() {
 
   useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); if (shared.traditional401k || shared.healthInsurance || shared.otherPretax) setShowOptional(true); });
 
-  const chartModel = useMemo(() => result ? salaryChart(result) : null, [result]);
 
   return (
     <CalculatorFrame
@@ -164,8 +161,6 @@ export function SalaryCalculator() {
                 mode === "salary"
                   ? { label: "Hourly pay before tax", value: `$${result.hourlyRate.toFixed(2)}` }
                   : { label: "Yearly pay before tax", value: formatMoney(result.annualSalary) },
-                { label: "Federal income tax", value: formatMoney(result.federalTax) },
-                { label: "Social Security + Medicare", value: formatMoney(result.fica) },
               ]}
             />
             <div className="period-table">
@@ -180,31 +175,32 @@ export function SalaryCalculator() {
                 ))}
               </dl>
             </div>
-            <InteractiveChart model={chartModel!} />
+            <PayBars parts={payBreakdown(result)} total={result.annualSalary} />
           </>
         )
       }
-      analysis={
-        result ? (
-          <>
-            <ResultDetailSection
-              title="Where your yearly pay goes"
-            >
-              <BreakdownList
-                rows={[
-                  { label: "Pay before tax", value: moneyCell(result.annualSalary, false) },
-                  ...(result.pretax > 0 ? [{ label: "401(k), health insurance and similar", value: moneyCell(result.pretax, false) }] : []),
-                  { label: "Federal income tax", value: moneyCell(result.federalTax, false) },
-                  { label: "Social Security", value: moneyCell(result.socialSecurity, false) },
-                  { label: "Medicare", value: moneyCell(result.medicare - result.additionalMedicare, false) },
-                  ...(result.additionalMedicare > 0 ? [{ label: "Extra Medicare for high pay", value: moneyCell(result.additionalMedicare, false) }] : []),
-                  { label: "Take-home pay", value: moneyCell(result.netAnnual, false) },
-                ]}
-              />
-            </ResultDetailSection>
-          </>
-        ) : null
-      }
     />
+  );
+}
+
+/** Where a year of pay goes, one bar for each part. */
+function PayBars({ parts, total }: { parts: { label: string; amount: number }[]; total: number }) {
+  return (
+    <section className="result-detail" aria-label="Where a year of pay goes">
+      <h3 className="result-detail-title">Where a year of pay goes</h3>
+      <dl className="mt-4 grid gap-4">
+        {parts.map((part, index) => (
+          <div key={part.label}>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt>{part.label}</dt>
+              <dd className="font-semibold tabular-nums">{formatMoney(part.amount)}</dd>
+            </div>
+            <div className="guide-bar-track mt-2" aria-hidden="true">
+              <div className="guide-bar-fill" style={{ width: `${total > 0 ? (part.amount / total) * 100 : 0}%`, backgroundColor: index === 0 ? "var(--chart-growth)" : "var(--chart-cost)" }} />
+            </div>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

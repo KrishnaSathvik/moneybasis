@@ -7,7 +7,7 @@ const details: Record<string, string> = {
   retirement: 'Your savings by age',
   'savings-goal': 'Year by year',
   budget: 'Your expenses',
-  'salary-hourly': 'Where your yearly pay goes',
+  'salary-hourly': 'Where a year of pay goes',
   'loan-payoff': 'Payoff schedule',
   'credit-card-payoff': 'What paying more does',
   'debt-snowball': 'When each debt is gone',

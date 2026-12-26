@@ -181,23 +181,6 @@ export function ResultDataTable({
   );
 }
 
-export function BreakdownList({
-  rows,
-}: {
-  rows: { label: string; value: string; tone?: "principal" | "interest" | "neutral" }[];
-}) {
-  return (
-    <dl className="result-breakdown">
-      {rows.map((row) => (
-        <div key={row.label}>
-          <dt>{row.label}</dt>
-          <dd className={row.tone ? `tone-${row.tone}` : undefined}>{row.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export function moneyCell(value: number, cents = true) {
+export function moneyCell(value: number, cents = false) {
   return formatMoney(value, { cents });
 }

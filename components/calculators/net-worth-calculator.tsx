@@ -332,7 +332,7 @@ export function NetWorthCalculator() {
 const groupLabels: Record<string, string> = {
   Cash: "Cash & savings",
   Investments: "Investments",
-  Retirement: "Retirement savings",
+  Retirement: "Retirement",
   Vehicles: "Car",
   "Auto Loans": "Car loan",
   "Credit Cards": "Credit cards",

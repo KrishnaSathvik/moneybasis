@@ -367,8 +367,8 @@ export function RentVsBuyCalculator() {
                     key: row.label,
                     cells: {
                       label: row.label,
-                      buy: row.buy ? moneyCell(row.buy, false) : "—",
-                      rent: row.rent ? moneyCell(row.rent, false) : "—",
+                      buy: row.buy ? moneyCell(row.buy) : "—",
+                      rent: row.rent ? moneyCell(row.rent) : "—",
                     },
                   })),
                   {

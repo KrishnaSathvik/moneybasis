@@ -27,8 +27,8 @@ export function mortgageChart(result: MortgageResult): ChartModel {
           })),
         ],
         markers: [
-          { index: 0, label: "Start", chip: "Start", emphasis: true, style: "solid" },
-          { index: result.years.length, label: "Paid off", chip: "Paid off", emphasis: true, style: "solid" },
+          { index: 0, label: "Start", emphasis: true, style: "solid" },
+          { index: result.years.length, label: "Paid off", emphasis: true, style: "solid" },
         ],
       },
       {

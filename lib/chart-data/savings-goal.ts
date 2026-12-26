@@ -38,13 +38,8 @@ export function savingsChart(result: SavingsGoalResult): ChartModel {
           };
         }),
         markers: [
-          { index: 0, label: "Today", chip: "Today", emphasis: true, style: "solid" },
-          ...result.milestones.flatMap((milestone) => {
-            if (milestone.year === null) return [];
-            const index = points.findIndex((point) => point.year === milestone.year);
-            return index > 0 && index < points.length - 1 ? [{ index, label: `${milestone.percent}% of goal`, chip: `${milestone.percent}% of goal`, style: "dashed" as const }] : [];
-          }),
-          { index: points.length - 1, label: "Goal date", chip: "Goal date", emphasis: true, style: "solid" },
+          { index: 0, label: "Today", emphasis: true, style: "solid" },
+          { index: points.length - 1, label: "Goal date", emphasis: true, style: "solid" },
         ],
       },
       ...(mixPositive

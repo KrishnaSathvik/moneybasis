@@ -23,7 +23,7 @@ export function debtChart(result: DebtSnowballResult): ChartModel {
         ],
       })),
       markers: [
-        { index: 0, label: "Start", chip: "Start", emphasis: true, style: "solid" },
+        { index: 0, label: "Start", emphasis: true, style: "solid" },
         ...result.payoffOrder.map((step, order) => ({
           index: result.series.findIndex((row) => row.month === step.months),
           label: `${step.name} paid off · Month ${step.months}`,

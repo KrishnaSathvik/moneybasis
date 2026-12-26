@@ -135,8 +135,7 @@ export function BudgetCalculator() {
                 columns={[
                   { key: "category", label: "Expense" },
                   { key: "amount", label: "Amount" },
-                  { key: "spending", label: "Share of spending" },
-                  { key: "income", label: "Share of income" },
+                  { key: "income", label: "Of your income" },
                 ]}
                 previewCount={5}
                 expandLabel="Show all expenses"
@@ -145,8 +144,7 @@ export function BudgetCalculator() {
                   key: item.name,
                   cells: {
                     category: item.name || "Unnamed",
-                    amount: moneyCell(item.amount, false),
-                    spending: result.expenses > 0 ? formatPercent((item.amount / result.expenses) * 100, 0) : "—",
+                    amount: moneyCell(item.amount),
                     income: monthlyIncome > 0 ? formatPercent((item.amount / monthlyIncome) * 100, 0) : "—",
                   },
                 }))}
