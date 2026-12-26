@@ -864,6 +864,7 @@ button { min-width: 44px; }
 .guide-comparison ul {
   margin: 12px 0 0;
   padding-left: 18px;
+  list-style: disc;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;

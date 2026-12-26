@@ -134,7 +134,7 @@ for price in [300000,350000,400000]:
     down=price//10;loan=price-down;pi=pv_payment(loan,'6.5',360)
     tax=D(price)*D('0.012');ins=D(1800);pmi=D(loan)*D('0.005')/12
     total=pi+tax/12+ins/12+pmi
-    afford_rows.append([f'${price//1000}k home',pi,tax/12+ins/12,pmi,total])
+    afford_rows.append([f'${price//1000}k',pi,tax/12+ins/12,pmi,total])
     val(f'afford.pi{price//1000}',pi);val(f'afford.total{price//1000}',total)
     case(f'afford-{price//1000}','calculateMortgage',[dict(homePrice=price,downPayment=down,annualRatePercent=6.5,termYears=30,annualPropertyTax=float(tax),annualInsurance=1800,monthlyPmi=float(pmi))],dict(monthlyPayment=pi,estimatedMonthlyCost=total),'Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.',['housing','pmi'])
 val('afford.cap',2800)

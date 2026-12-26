@@ -77,7 +77,7 @@ One more tip. Keep each goal’s money separate. If the same $3,000 is for a car
   description: 'A bigger balance doesn’t always buy more. See the difference between nominal and real return, and how to work out what future money will buy.',
   summary: 'Your balance can grow while the amount it buys grows much less.',
   intro: 'If your savings grow 7% but prices go up 3%, you’re not really 7% better off.',
-  answer: 'Your nominal return is how much your balance grew. Your real return is how much more you can buy with it, after prices went up. A quick way to get it is to subtract inflation from your return. So 7% growth with 3% inflation is about 4%.',
+  answer: 'Take how fast your money grew and subtract how fast prices went up. What’s left is how much more you can really buy. So 7% growth with 3% inflation is about 4%. The 7% is called your nominal return, and the 4% is your real return.',
   category: 'Saving & Investing', relatedCalculator: 'compound-interest', otherCalculators: ['retirement', 'savings-goal'], reviewedAt: '2026-12-26',
   relatedGuides: ['compound-interest', 'four-percent-rule', 'how-much-to-save'],
   ogHeadline: 'What will your money buy later?', ogSubheadline: 'Your balance grows. Prices do too.', fixtureIds: ['nominal-real'],

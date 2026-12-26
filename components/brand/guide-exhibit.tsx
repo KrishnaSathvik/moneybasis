@@ -37,7 +37,7 @@ function LineChart({ exhibit: e, id }: { exhibit: Exhibit; id: string }) {
           </span>
         ))}
       </div>
-      <svg viewBox="0 0 720 306" role="img" aria-labelledby={`${id}-chart-title`} className="mt-4 block h-auto w-full max-w-[760px]">
+      <svg viewBox="0 0 720 320" role="img" aria-labelledby={`${id}-chart-title`} className="mt-4 block h-auto w-full max-w-[760px]">
         <title id={`${id}-chart-title`}>{`${e.title}. The numbers are listed below the chart.`}</title>
         {Array.from({ length: steps + 1 }, (_, index) => index * step).map((amount) => (
           <g key={amount}>
@@ -46,9 +46,9 @@ function LineChart({ exhibit: e, id }: { exhibit: Exhibit; id: string }) {
           </g>
         ))}
         {e.rows.map((row) => (
-          <text key={String(row[0])} x={x(Number(row[0]))} y="280" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{row[0]}</text>
+          <text key={String(row[0])} x={x(Number(row[0]))} y="286" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{row[0]}</text>
         ))}
-        <text x="393" y="302" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{e.columns[0]}</text>
+        <text x="393" y="314" textAnchor="middle" fill="var(--muted)" className="guide-chart-text">{e.columns[0]}</text>
         {e.series.map((column, index) => (
           <g key={column}>
             <polyline points={e.rows.map((row) => `${x(Number(row[0]))},${y(Number(row[column]))}`).join(" ")} fill="none" stroke={colors[index % 2]} strokeWidth="3" />
@@ -64,7 +64,7 @@ function LineChart({ exhibit: e, id }: { exhibit: Exhibit; id: string }) {
 
 function Bars({ exhibit: e }: { exhibit: Exhibit }) {
   const series = e.series[0] ?? 1;
-  const max = Math.max(1, ...e.rows.map((row) => Math.abs(Number(row[series]))));
+  const total = e.rows.reduce((sum, row) => sum + Math.abs(Number(row[series])), 0) || 1;
   return (
     <dl className="mt-5 space-y-4">
       {e.rows.map((row) => (
@@ -74,7 +74,7 @@ function Bars({ exhibit: e }: { exhibit: Exhibit }) {
             <dd className="font-semibold tabular-nums">{formatGuideCell(row[series], e.formats[series])}</dd>
           </div>
           <div className="guide-bar-track" aria-hidden="true">
-            <div className="guide-bar-fill" style={{ width: `${(Math.abs(Number(row[series])) / max) * 100}%`, backgroundColor: colors[0] }} />
+            <div className="guide-bar-fill" style={{ width: `${(Math.abs(Number(row[series])) / total) * 100}%`, backgroundColor: colors[0] }} />
           </div>
         </div>
       ))}
