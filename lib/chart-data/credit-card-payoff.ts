@@ -30,7 +30,7 @@ export function creditCardChart(result: CreditCardResult): ChartModel {
       markers: [
         { index: 0, label: "Start", emphasis: true, style: "solid" },
         ...(set.plan.status === "paid-off" && set.plan.months > 0 && set.plan.months < last
-          ? [{ index: set.plan.months, label: `Paid off at ${name}`, chip: `Paid off: month ${set.plan.months}`, emphasis: true as const, style: "dashed" as const }]
+          ? [{ index: set.plan.months, label: `Paid off at ${name}`, emphasis: true as const, style: "dashed" as const }]
           : []),
       ],
     }],

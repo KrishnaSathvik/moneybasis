@@ -34,7 +34,9 @@ export function GuideHeader({
         <span className="sr-only">{", "}</span>
         <span>{`${guide.readingTime} min read`}</span>
       </p>
-      <h1>{guide.title}</h1>
+      <h1>
+        {guide.title.split(/(\d+-Year)/).map((part, index) => index % 2 ? <span key={index} className="whitespace-nowrap">{part}</span> : part)}
+      </h1>
       <p className="guide-deck">{guide.intro}</p>
       <Link href={calculator.href} className="guide-header-chip">
         {calculator.name} →

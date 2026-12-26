@@ -61,12 +61,12 @@ export function HeroResult({
       </div>
       {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
       {stats?.length ? (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-3 border-t border-border pt-5">
+        <div className="mt-6 grid gap-3 border-t border-border pt-5 sm:grid-cols-[repeat(auto-fit,minmax(130px,1fr))]">
           {stats.map((item) => (
-            <div key={item.label}>
-              <p className="text-xs text-muted">{item.label}</p>
+            <div key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-4 sm:block">
+              <p className="text-sm text-muted sm:text-xs">{item.label}</p>
               <p
-                className={`mt-1 text-sm font-semibold sm:text-base ${toneClass(item.tone)}`}
+                className={`text-sm font-semibold sm:mt-1 sm:text-base ${toneClass(item.tone)}`}
               >
                 {item.value}
               </p>

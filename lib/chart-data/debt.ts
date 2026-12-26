@@ -24,13 +24,12 @@ export function debtChart(result: DebtSnowballResult): ChartModel {
       })),
       markers: [
         { index: 0, label: "Start", emphasis: true, style: "solid" },
-        ...result.payoffOrder.map((step, order) => ({
+        ...result.payoffOrder.map((step) => ({
           index: result.series.findIndex((row) => row.month === step.months),
           label: `${step.name} paid off · Month ${step.months}`,
-          ...(order < result.payoffOrder.length - 1 ? { chip: `${step.name} paid off` } : {}),
           style: "dashed" as const,
         })),
-        ...(result.status === "paid-off" ? [{ index: result.series.length - 1, label: "Debt-free", chip: "Debt-free", emphasis: true, style: "solid" as const }] : []),
+        ...(result.status === "paid-off" ? [{ index: result.series.length - 1, label: "Debt-free", emphasis: true, style: "solid" as const }] : []),
       ],
     }],
   };

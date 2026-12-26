@@ -15,9 +15,9 @@ export function loanChart(result: LoanPayoffResult): ChartModel {
   const lastMonth = !runaway ? Infinity : paidMonths.length ? Math.max(...paidMonths) : 120;
   const series = result.series.filter((point) => point.month <= lastMonth);
   const same = result.series.every((point) => point.standardBalance === point.extraBalance);
-  const payoff = (plan: LoanPayoffResult["standard"], label: string, chip: string) =>
+  const payoff = (plan: LoanPayoffResult["standard"], label: string) =>
     plan.status === "paid-off"
-      ? [{ index: result.series.findIndex((row) => row.month === plan.months), label: `${label} · Month ${plan.months}`, chip, emphasis: true as const, style: "dashed" as const }]
+      ? [{ index: result.series.findIndex((row) => row.month === plan.months), label: `${label} · Month ${plan.months}`, emphasis: true as const, style: "dashed" as const }]
       : [];
   return {
     title: "What you still owe",
@@ -41,8 +41,8 @@ export function loanChart(result: LoanPayoffResult): ChartModel {
       })),
       markers: [
         { index: 0, label: "Start", emphasis: true, style: "solid" },
-        ...(same ? payoff(result.standard, "Paid off", `Paid off: month ${result.standard.months}`) : payoff(result.standard, "Paid off without extra", `Without extra: month ${result.standard.months}`)),
-        ...(same ? [] : payoff(result.accelerated, "Paid off with extra", `With extra: month ${result.accelerated.months}`)),
+        ...(same ? payoff(result.standard, "Paid off") : payoff(result.standard, "Paid off without extra")),
+        ...(same ? [] : payoff(result.accelerated, "Paid off with extra")),
       ],
     }],
   };

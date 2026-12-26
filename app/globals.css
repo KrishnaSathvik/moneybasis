@@ -818,7 +818,6 @@ button { min-width: 44px; }
   color: var(--primary);
 }
 .guide-section { margin-top: 8px; }
-.guide-section + .guide-section,
 .guide-article h2 {
   margin-top: 64px;
   font-size: clamp(24px, 2.3vw, 28px);
