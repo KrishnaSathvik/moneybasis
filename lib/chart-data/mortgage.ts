@@ -3,20 +3,19 @@ import type { ChartModel } from "./types";
 import { money } from "./helpers";
 
 export function mortgageChart(result: MortgageResult): ChartModel {
-  const paidOff = result.months.at(-1)?.balance ?? result.loanAmount;
   return {
-    title: "Loan balance over time",
+    title: "What you still owe",
     summary: result.status === "no-loan"
-      ? "No mortgage balance: this is an all-cash purchase."
-      : `Balance falls from ${money(result.loanAmount)} to ${money(Math.max(0, Math.round(paidOff)))} over ${result.years.length} years.`,
+      ? "You’re paying in full, so there’s no loan."
+      : `Your ${money(result.loanAmount)} loan is paid off in ${result.years.length} years.`,
     views: [
       {
         id: "balance",
-        label: "Balance",
+        label: "Still owed",
         kind: "area",
         columns: [
-          { label: "Remaining balance", tone: "primary" },
-          { label: "Principal repaid to date", plot: false },
+          { label: "Still owed", tone: "primary" },
+          { label: "Paid off so far", plot: false },
           { label: "Interest paid this year", plot: false },
         ],
         points: [
@@ -34,13 +33,13 @@ export function mortgageChart(result: MortgageResult): ChartModel {
       },
       {
         id: "split",
-        label: "Principal vs interest",
+        label: "Where payments go",
         kind: "bar",
         stacked: true,
         columns: [
-          { label: "Principal", tone: "primary" },
-          { label: "Interest", tone: "cost" },
-          { label: "Total P&I", plot: false },
+          { label: "To the loan", tone: "primary" },
+          { label: "To interest", tone: "cost" },
+          { label: "You pay", plot: false },
         ],
         points: result.years.map((row) => ({
           x: row.year,

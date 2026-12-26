@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { calculatorList, calculatorSlugs, relatedCalculators } from "@/lib/calculators/catalog";
-import { calculatorPageCopy } from "@/lib/calculators/page-copy";
+import { calculatorTerms } from "@/lib/calculators/page-copy";
 import { calculatorJsonLd, calculatorManifest, llmsTxt, organizationJsonLd } from "@/lib/seo";
 import { GA_MEASUREMENT_ID, SITE_NAME, SITE_URL } from "@/lib/site";
 import sitemap from "@/app/sitemap";
@@ -18,19 +18,15 @@ describe("calculator SEO catalog", () => {
     for (const calculator of calculatorList) {
       expect(calculator.title).toContain(SITE_NAME);
       expect(calculator.href).toBe(`/calculators/${calculator.slug}`);
-      expect(calculator.intro.length).toBeGreaterThan(40);
       expect(calculator.subtitle.length).toBeGreaterThan(20);
-      expect(calculator.inputs.length).toBeGreaterThan(0);
       expect(calculator.sources.length).toBeGreaterThan(0);
     }
   });
 
   it("includes crawlable page copy and related calculators for every slug", () => {
     for (const slug of calculatorSlugs) {
-      const copy = calculatorPageCopy[slug];
-      expect(copy.howToUse.length).toBeGreaterThan(0);
-      expect(copy.resultTerms.length).toBeGreaterThan(0);
-      expect(copy.definitions.length).toBeGreaterThan(0);
+      expect(calculatorList.find((item) => item.slug === slug)!.faqs.length).toBeGreaterThan(1);
+      for (const item of calculatorTerms[slug] ?? []) expect(item.meaning).toMatch(/\.$/);
       expect(relatedCalculators(slug).length).toBeGreaterThan(0);
     }
   });

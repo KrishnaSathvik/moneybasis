@@ -21,27 +21,26 @@ for (const guide of guideList) test(`${guide.slug}: desktop and mobile content, 
   expect(imageBuffer.readUInt32BE(16)).toBe(1200);expect(imageBuffer.readUInt32BE(20)).toBe(630);
   const shell=await page.locator('.guide-page').boundingBox();
   expect(shell!.width).toBeGreaterThanOrEqual(1280);expect(shell!.width).toBeLessThanOrEqual(1490);
-  const prose = page.locator(".guide-prose").first();
+  const prose = page.locator(".guide-section p").first();
   expect((await prose.boundingBox())!.width).toBeLessThanOrEqual(780);
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(1);
-  await expect(page.locator('.guide-takeaway')).toContainText(guide.takeaway);
+  await expect(page.locator('.guide-takeaway')).toContainText(guide.answer);
   await expect(page.locator('.guide-meta')).toContainText(`${guide.readingTime} min read`);
-  await expect(page.locator('.guide-page')).not.toContainText('Reviewed Sep');
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   await expect(page.getByText('On this page')).toHaveCount(0);
-  await expect(page.getByText('References:')).toHaveCount(0);
   const sourceText=await page.locator('#sources').innerText();
   expect(sourceText).not.toMatch(/https?:\/\//);
-  expect(sourceText).toContain('Primary references supporting the factual claims');
   const primaryCTA=page.locator('#try-it').getByRole('link',{name:/^Open /});
-  await expect(primaryCTA).toHaveAttribute('href',`/calculators/${guide.relatedCalculator}`);
+  await expect(primaryCTA).toHaveAttribute('href',new RegExp(`^/calculators/${guide.relatedCalculator}\\?share=`));
   expect((await request.get(`/calculators/${guide.relatedCalculator}`)).status()).toBe(200);
   for(const slug of guide.relatedGuides) await expect(page.locator('#keep-learning').getByRole('link').filter({has:page.getByRole('heading',{name:guideList.find(g=>g.slug===slug)!.title})})).toHaveAttribute('href',`/guides/${slug}`);
   await expect(page.locator('#keep-learning .guide-related-grid')).toHaveAttribute('data-count', String(guide.relatedGuides.length));
   for(const section of guide.sections){await expect(page.locator(`#${section.id}`).getByRole('heading',{level:2,exact:true,name:section.heading})).toBeVisible();}
-  for(const id of guide.sections.flatMap(s=>s.exhibits??[])){
+  for(const id of guide.sections.flatMap(s=>s.exhibit??[])){
     const figure=page.locator(`[data-exhibit="${id}"]`);const e=guideExhibits[id];
     await expect(figure).toBeVisible();
+    if(e.kind==='bars'||e.kind==='stacked')continue;
+    const numbers=figure.getByText('Show the numbers');if(await numbers.count())await numbers.click();
     const rows=figure.locator('tbody tr');await expect(rows).toHaveCount(e.rows.length);
     for(let i=0;i<e.rows.length;i++)await expect(rows.nth(i).locator('th,td')).toHaveText(e.rows[i].map((v,j)=>formatGuideCell(v,e.formats[j])));
   }
@@ -61,7 +60,7 @@ for (const guide of guideList) test(`${guide.slug}: desktop and mobile content, 
     probe.remove();
     return color;
   }, name);
-  expect(await page.locator('.guide-prose').first().evaluate(el=>getComputedStyle(el).color)).toBe(await tokenColor('--text'));
+  expect(await page.locator('.guide-section p').first().evaluate(el=>getComputedStyle(el).color)).toBe(await tokenColor('--text'));
   for(const label of await page.locator('.guide-exhibit svg text').all()) expect(await label.evaluate(el=>getComputedStyle(el).fill)).toBe(await tokenColor('--text-secondary'));
   expect(errors).toEqual([]);
 });
@@ -78,7 +77,7 @@ test('library categories, calculator backlinks and review screenshots',async({pa
   for(const guide of guideList)await expect(page.getByRole('heading',{name:guide.title,exact:true}).last()).toBeVisible();
   for(const slug of [...new Set(guideList.map(g=>g.relatedCalculator))]){
     await page.goto(`/calculators/${slug}`);
-    await expect(page.getByRole('heading',{name:'See a worked example'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Learn more'})).toBeVisible();
     for(const guide of guideList.filter(g=>g.relatedCalculator===slug))await expect(page.locator(`a[href="${guide.href}"]`).first()).toBeVisible();
   }
   await mkdir('output/playwright/content-v1',{recursive:true});
@@ -99,8 +98,6 @@ test('guide visual pass v1 screenshots and article chrome', async ({ page }) => 
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/guides/apr-vs-apy');
   await page.screenshot({ path: 'output/playwright/guide-visual-pass-v1/apr-apy-desktop.png' });
-  await page.locator('.guide-formula').first().screenshot({ path: 'output/playwright/guide-visual-pass-v1/formula-block.png', style: hideChrome });
-  await page.locator('.guide-example').first().screenshot({ path: 'output/playwright/guide-visual-pass-v1/worked-example.png', style: hideChrome });
   await page.locator('#sources').screenshot({ path: 'output/playwright/guide-visual-pass-v1/source-section.png', style: hideChrome });
   await page.locator('#keep-learning').screenshot({ path: 'output/playwright/guide-visual-pass-v1/keep-learning.png', style: hideChrome });
   await page.evaluate(() => window.scrollTo(0, 0));

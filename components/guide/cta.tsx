@@ -1,49 +1,28 @@
 import Link from "next/link";
-import type { CalculatorDefinition, CalculatorSlug } from "@/lib/calculators/catalog";
-import { calculators } from "@/lib/calculators/catalog";
-import { GuideChecklist } from "@/components/guide/blocks";
+import { calculators, type CalculatorDefinition } from "@/lib/calculators/catalog";
+import type { GuideDefinition } from "@/lib/guides/catalog";
+import { encodeSharePayload } from "@/lib/persistence";
 
-export function GuideCalculatorCTA({
-  calculator,
-  steps,
-  notice,
-  extraCalculators,
-}: {
-  calculator: CalculatorDefinition;
-  steps: string[];
-  notice?: string;
-  extraCalculators: CalculatorSlug[];
-}) {
+/** Opens the calculator with the guide's example already filled in. */
+export function GuideCalculatorCTA({ guide, calculator }: { guide: GuideDefinition; calculator: CalculatorDefinition }) {
   return (
     <section id="try-it" className="guide-cta" data-guide-section="try-it">
       <h2>Try it with your numbers</h2>
-      <GuideChecklist title="Try this:" steps={steps} />
-      {notice ? (
-        <div className="guide-cta-notice">
-          <p className="guide-kicker">What to notice</p>
-          <p>{notice}</p>
-        </div>
-      ) : null}
-      <Link href={calculator.href} className="guide-cta-button">
-        Open {calculator.name}
+      <p>We’ll fill in the example from this page. Change any number to see what happens.</p>
+      <Link href={`${calculator.href}?share=${encodeSharePayload(guide.tryIt)}`} rel="nofollow" prefetch={false} className="guide-cta-button">
+        Open the {calculator.name}
       </Link>
-      <p className="guide-cta-note">
-        The calculator opens its current defaults or saved inputs. Enter the exercise assumptions to reproduce this example.
-      </p>
-      {extraCalculators.length ? (
+      {guide.otherCalculators.length ? (
         <p className="guide-cta-related">
           Also useful:{" "}
-          {extraCalculators.map((slug, index) => (
+          {guide.otherCalculators.map((slug, index) => (
             <span key={slug}>
-              {index > 0 ? " · " : ""}
-              <Link href={calculators[slug].href}>{calculators[slug].name}</Link>
+              {index > 0 ? ", " : ""}
+              <Link href={calculators[slug].href}>{calculators[slug].shortName}</Link>
             </span>
           ))}
         </p>
       ) : null}
-      <Link href={`/how-it-works?calculator=${calculator.slug}`} className="guide-cta-method">
-        How MoneyBasis calculates {calculator.shortName.toLowerCase()} estimates →
-      </Link>
     </section>
   );
 }

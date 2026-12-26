@@ -22,6 +22,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const guide = getGuide((await params).slug);
   return renderOgImage(
     guide?.ogHeadline ?? "MoneyBasis guides",
-    guide?.ogSubheadline ?? "Understand the numbers behind a decision.",
+    guide?.ogSubheadline ?? "Money questions, answered in plain words.",
   );
 }

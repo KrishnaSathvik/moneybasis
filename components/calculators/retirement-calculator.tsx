@@ -24,6 +24,7 @@ const defaults = {
   monthlyContribution: 800,
   annualReturnPercent: 7,
   monthlyNeed: 4000,
+  monthlyOtherIncome: 0,
   inflationPercent: 2.5,
   contributionIncreasePercent: 0,
   withdrawalRatePercent: 4,
@@ -42,6 +43,7 @@ export function RetirementCalculator() {
     defaults.annualReturnPercent,
   );
   const [monthlyNeed, setMonthlyNeed] = useState(defaults.monthlyNeed);
+  const [monthlyOtherIncome, setMonthlyOtherIncome] = useState(defaults.monthlyOtherIncome);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [inflationPercent, setInflationPercent] = useState(
     defaults.inflationPercent,
@@ -61,6 +63,7 @@ export function RetirementCalculator() {
         monthlyContribution,
         annualReturnPercent,
         monthlyNeed,
+        monthlyOtherIncome,
         inflationPercent,
         contributionIncreasePercent,
         withdrawalRatePercent,
@@ -73,6 +76,7 @@ export function RetirementCalculator() {
       monthlyContribution,
       annualReturnPercent,
       monthlyNeed,
+      monthlyOtherIncome,
       inflationPercent,
       contributionIncreasePercent,
       withdrawalRatePercent,
@@ -82,7 +86,7 @@ export function RetirementCalculator() {
   const returnMessage = percentFieldMessage(
     annualReturnPercent,
     15,
-    "Annual return",
+    "This",
   );
 
   useSharedInputs({
@@ -92,11 +96,12 @@ export function RetirementCalculator() {
                 monthlyContribution,
                 annualReturnPercent,
                 monthlyNeed,
+                monthlyOtherIncome,
                 inflationPercent,
                 contributionIncreasePercent,
                 withdrawalRatePercent,
                 lifeExpectancy,
-              }, (shared) => { setCurrentAge(shared.currentAge); setRetirementAge(shared.retirementAge); setCurrentSavings(shared.currentSavings); setMonthlyContribution(shared.monthlyContribution); setAnnualReturnPercent(shared.annualReturnPercent); setMonthlyNeed(shared.monthlyNeed); setInflationPercent(shared.inflationPercent); setContributionIncreasePercent(shared.contributionIncreasePercent); setWithdrawalRatePercent(shared.withdrawalRatePercent); setLifeExpectancy(shared.lifeExpectancy); });
+              }, (shared) => { setCurrentAge(shared.currentAge); setRetirementAge(shared.retirementAge); setCurrentSavings(shared.currentSavings); setMonthlyContribution(shared.monthlyContribution); setAnnualReturnPercent(shared.annualReturnPercent); setMonthlyNeed(shared.monthlyNeed); setMonthlyOtherIncome(shared.monthlyOtherIncome ?? 0); setInflationPercent(shared.inflationPercent); setContributionIncreasePercent(shared.contributionIncreasePercent); setWithdrawalRatePercent(shared.withdrawalRatePercent); setLifeExpectancy(shared.lifeExpectancy); });
 
   const chartModel = useMemo(() => result ? retirementChart(result) : null, [result]);
 
@@ -112,6 +117,7 @@ export function RetirementCalculator() {
                 monthlyContribution,
                 annualReturnPercent,
                 monthlyNeed,
+                monthlyOtherIncome,
                 inflationPercent,
                 contributionIncreasePercent,
                 withdrawalRatePercent,
@@ -121,12 +127,11 @@ export function RetirementCalculator() {
       title="Retirement Calculator"
       description={calculators.retirement.subtitle}
       formTitle="Your details"
-      formNote="Enter your information to see your estimated retirement fund."
       inputs={
         <div className="space-y-4">
           <NumberField
             id="age"
-            label="Current age"
+            label="Your age"
             value={currentAge}
             onChange={setCurrentAge}
           />
@@ -138,21 +143,21 @@ export function RetirementCalculator() {
           />
           <NumberField
             id="savings"
-            label="Current retirement savings"
+            label="Retirement savings so far"
             prefix="$"
             value={currentSavings}
             onChange={setCurrentSavings}
           />
           <NumberField
             id="contribution"
-            label="Monthly contribution"
+            label="Monthly deposit"
             prefix="$"
             value={monthlyContribution}
             onChange={setMonthlyContribution}
           />
           <NumberField
             id="return"
-            label="Expected annual return"
+            label="Yearly return"
             suffix="%"
             step="0.5"
             value={annualReturnPercent}
@@ -162,23 +167,32 @@ export function RetirementCalculator() {
           />
           <NumberField
             id="need"
-            label="Monthly retirement spending (today’s dollars)"
+            label="Monthly spending in retirement"
             prefix="$"
             value={monthlyNeed}
             onChange={setMonthlyNeed}
+            hint="At today’s prices. We add inflation for you."
+          />
+          <NumberField
+            id="other-income"
+            label="Monthly Social Security and other income"
+            prefix="$"
+            value={monthlyOtherIncome}
+            onChange={setMonthlyOtherIncome}
+            hint="Your own estimate is at ssa.gov."
           />
           <button
             type="button"
             className="text-sm font-medium text-primary"
             onClick={() => setShowAdvanced((value) => !value)}
           >
-            {showAdvanced ? "Hide advanced options" : "Show advanced options"}
+            {showAdvanced ? "Hide more options" : "More options"}
           </button>
           {showAdvanced ? (
             <>
               <NumberField
                 id="inflation"
-                label="Inflation"
+                label="Yearly inflation"
                 suffix="%"
                 step="0.5"
                 value={inflationPercent}
@@ -187,7 +201,7 @@ export function RetirementCalculator() {
               />
               <NumberField
                 id="increase"
-                label="Annual contribution increase"
+                label="Raise my deposit each year by"
                 suffix="%"
                 step="0.5"
                 value={contributionIncreasePercent}
@@ -195,7 +209,7 @@ export function RetirementCalculator() {
               />
               <NumberField
                 id="withdraw"
-                label="Withdrawal rate"
+                label="Share of savings to take out in the first year"
                 suffix="%"
                 step="0.1"
                 value={withdrawalRatePercent}
@@ -203,7 +217,7 @@ export function RetirementCalculator() {
               />
               <NumberField
                 id="life"
-                label="Life expectancy"
+                label="Plan until age"
                 value={lifeExpectancy}
                 onChange={setLifeExpectancy}
               />
@@ -218,6 +232,7 @@ export function RetirementCalculator() {
               setMonthlyContribution(defaults.monthlyContribution);
               setAnnualReturnPercent(defaults.annualReturnPercent);
               setMonthlyNeed(defaults.monthlyNeed);
+              setMonthlyOtherIncome(defaults.monthlyOtherIncome);
               setInflationPercent(defaults.inflationPercent);
               setContributionIncreasePercent(
                 defaults.contributionIncreasePercent,
@@ -232,29 +247,24 @@ export function RetirementCalculator() {
       results={
         !result ? (
           <EmptyResults slug="retirement"
-            labels={[
-              "Projected retirement balance",
-              "Contributions",
-              "Monthly retirement income",
-            ]}
           />
         ) : (
           <>
             <HeroResult
-              label={`Estimated savings at age ${retirementAge}`}
+              label={`What you could have at ${retirementAge}`}
               value={formatMoney(result.nestEgg)}
               note={
                 result.drawdownStatus === "depleted"
-                  ? `At your spending target, savings run out around age ${Math.floor(retirementAge + result.monthsFundsLast / 12)}, before age ${lifeExpectancy}.`
-                  : `At your spending target, savings last through age ${lifeExpectancy} under these assumptions.`
+                  ? `With this much spending, it would run out around age ${Math.floor(retirementAge + result.monthsFundsLast / 12)}.`
+                  : `With this much spending, it would last past age ${lifeExpectancy}.`
               }
               stats={[
                 {
-                  label: "Your contributions",
+                  label: "You put in",
                   value: formatMoney(result.totalContributions),
                 },
                 {
-                  label: "Estimated growth",
+                  label: "Growth",
                   value: formatMoney(result.investmentGrowth),
                   tone: "positive",
                 },
@@ -264,7 +274,7 @@ export function RetirementCalculator() {
                 },
                 ...(inflationPercent > 0
                   ? [{
-                      label: "In today’s dollars",
+                      label: "At today’s prices",
                       value: formatMoney(result.nestEgg / Math.pow(1 + inflationPercent / 100, result.yearsToSave)),
                     }]
                   : []),
@@ -272,14 +282,15 @@ export function RetirementCalculator() {
             />
             <div className="grid grid-cols-2 gap-4 rounded-xl border border-border bg-card p-5">
               <div>
-                <p className="text-sm text-muted">{withdrawalRatePercent}% rule income at {retirementAge}</p>
-                <p className="mt-2 text-xl font-semibold">{formatMoney(result.safeMonthlyWithdrawal)}/mo</p>
+                <p className="text-sm text-muted">Your savings could give you</p>
+                <p className="mt-2 text-xl font-semibold">{formatMoney(result.safeMonthlyWithdrawal)} a month</p>
+                <p className="mt-1 text-xs text-muted">Taking out {withdrawalRatePercent}% in the first year</p>
               </div>
               <div>
-                <p className="text-sm text-muted">Your spending at {retirementAge}</p>
-                <p className="mt-2 text-xl font-semibold">{formatMoney(result.monthlyNeedAtRetirement)}/mo</p>
+                <p className="text-sm text-muted">You’d need from savings</p>
+                <p className="mt-2 text-xl font-semibold">{formatMoney(result.monthlyNeedAtRetirement)} a month</p>
                 {inflationPercent > 0 ? (
-                  <p className="mt-1 text-xs text-muted">{formatMoney(monthlyNeed)} today, grown {inflationPercent}% a year</p>
+                  <p className="mt-1 text-xs text-muted">{formatMoney(Math.max(0, monthlyNeed - monthlyOtherIncome))} at today’s prices</p>
                 ) : null}
               </div>
             </div>
@@ -291,12 +302,10 @@ export function RetirementCalculator() {
         result ? (
           <>
             <ResultDetailSection
-              title="Retirement projection"
-              description="Your projected balance at key ages, while saving and after you start withdrawing."
+              title="Your savings by age"
             >
               <RetirementProjectionTable series={result.series} currentAge={currentAge} retirementAge={retirementAge} />
             </ResultDetailSection>
-            <p className="text-sm text-muted">The monthly withdrawal estimate equals {formatMoney(result.monthlyWithdrawalToday)} in today’s dollars. Spending rises annually with your inflation assumption. Drawdown {result.drawdownStatus === "depleted" ? `runs out after ${result.monthsFundsLast} months (around age ${Math.floor(retirementAge + result.monthsFundsLast / 12)})` : `remains funded through age ${lifeExpectancy}`}. These are deterministic estimates, not guaranteed income. Drawdown return is capped at 5% nominal annually.</p>
           </>
         ) : null
       }
@@ -330,24 +339,22 @@ function RetirementProjectionTable({
   return (
     <div>
       <ResultDataTable
-        caption="Retirement projection"
+        caption="Your savings by age"
         columns={[
           { key: "age", label: "Age" },
-          { key: "phase", label: "Phase" },
-          { key: "value", label: "Portfolio" },
+          { key: "value", label: "Savings" },
         ]}
         rows={rows.map((row) => ({
           key: `${row.phase}-${row.age}`,
           cells: {
             age: row.age % 1 === 0 ? row.age : `About ${Math.floor(row.age)}`,
-            phase: row.phase === "accumulation" ? "Accumulation" : "Drawdown",
             value: moneyCell(row.value, false),
           },
         }))}
       />
       {series.length > retirementPreview(series, currentAge, retirementAge).length ? (
         <button type="button" className="expand-action" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-          {open ? "Show milestone ages" : "View full projection"}
+          {open ? "Show fewer ages" : "Show every age"}
         </button>
       ) : null}
     </div>

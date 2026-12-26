@@ -21,7 +21,6 @@ import { calculators } from "@/lib/calculators/catalog";
 import { calculateLoanPayoff, type LoanPayoffRow } from "@/lib/calculators/loan-payoff";
 import {
   formatDurationLong,
-  formatDurationMonths,
   formatMoney,
 } from "@/lib/format";
 import { rateFieldMessage } from "@/lib/validation";
@@ -65,6 +64,7 @@ export function LoanPayoffCalculator() {
       startMonth,
     ],
   );
+  const hasExtra = extraPayment > 0 || oneTimeExtra > 0;
   const today = useToday();
   const payoffDate = today && addCalendarMonths(today, Number.isFinite(result?.accelerated.months) ? result!.accelerated.months : 0);
   const rateMessage = rateFieldMessage(annualRatePercent, 30);
@@ -72,7 +72,7 @@ export function LoanPayoffCalculator() {
   const monthlyInterest = balance > 0 && annualRatePercent > 0 ? (balance * annualRatePercent) / 1200 : 0;
   const paymentWarning =
     monthlyInterest > 0 && monthlyPayment + extraPayment <= monthlyInterest
-      ? `Less than the ${formatMoney(Math.ceil(monthlyInterest))} of interest charged each month, so the balance grows.`
+      ? `Less than the ${formatMoney(Math.ceil(monthlyInterest))} of interest charged each month, so what you owe keeps growing.`
       : undefined;
 
   useSharedInputs({
@@ -82,7 +82,7 @@ export function LoanPayoffCalculator() {
                 extraPayment,
                 oneTimeExtra,
                 startMonth,
-              }, (shared) => { setBalance(shared.balance); setAnnualRatePercent(shared.annualRatePercent); setMonthlyPayment(shared.monthlyPayment); setExtraPayment(shared.extraPayment); setOneTimeExtra(shared.oneTimeExtra); setStartMonth(shared.startMonth); });
+              }, (shared) => { setBalance(shared.balance); setAnnualRatePercent(shared.annualRatePercent); setMonthlyPayment(shared.monthlyPayment); setExtraPayment(shared.extraPayment); setOneTimeExtra(shared.oneTimeExtra); setStartMonth(shared.startMonth); if (shared.oneTimeExtra) setShowOptional(true); });
 
   const chartModel = useMemo(() => result ? loanChart(result) : null, [result]);
 
@@ -102,12 +102,12 @@ export function LoanPayoffCalculator() {
             />}
       title="Loan Payoff Calculator"
       description={calculators["loan-payoff"].subtitle}
-      formTitle="Loan details"
+      formTitle="Your loan"
       inputs={
         <div className="space-y-4">
           <NumberField
             id="balance"
-            label="Current loan balance"
+            label="What you still owe"
             prefix="$"
             value={balance}
             onChange={setBalance}
@@ -124,7 +124,7 @@ export function LoanPayoffCalculator() {
           />
           <NumberField
             id="payment"
-            label="Current monthly payment"
+            label="Monthly payment"
             prefix="$"
             value={monthlyPayment}
             onChange={setMonthlyPayment}
@@ -132,7 +132,7 @@ export function LoanPayoffCalculator() {
           />
           <NumberField
             id="extra"
-            label="Extra monthly payment"
+            label="Extra each month"
             prefix="$"
             value={extraPayment}
             onChange={setExtraPayment}
@@ -142,7 +142,7 @@ export function LoanPayoffCalculator() {
             className="text-sm font-medium text-primary"
             onClick={() => setShowOptional((value) => !value)}
           >
-            {showOptional ? "Hide optional extras" : "Optional extras"}
+            {showOptional ? "Hide one-time payment" : "Add a one-time payment"}
           </button>
           {showOptional ? (
             <>
@@ -155,10 +155,10 @@ export function LoanPayoffCalculator() {
               />
               <NumberField
                 id="start"
-                label="Start month"
+                label="Month you’ll pay it"
                 value={startMonth}
                 onChange={setStartMonth}
-                hint="Month number when the one-time extra is applied"
+                hint="1 is next month, 12 is a year from now."
               />
             </>
           ) : null}
@@ -171,6 +171,7 @@ export function LoanPayoffCalculator() {
               setExtraPayment(defaults.extraPayment);
               setOneTimeExtra(defaults.oneTimeExtra);
               setStartMonth(defaults.startMonth);
+              setShowOptional(false);
             }}
           />
         </div>
@@ -178,12 +179,11 @@ export function LoanPayoffCalculator() {
       results={
         !result ? (
           <EmptyResults slug="loan-payoff"
-            labels={["Payoff time", "Interest saved", "New payoff date"]}
           />
         ) : (
           <>
             <HeroResult
-              label={extraPayment > 0 || oneTimeExtra > 0 ? "Debt-free with extra payments" : "Estimated debt-free"}
+              label={hasExtra ? "Paid off with the extra payments" : "Paid off"}
               value={
                 Number.isFinite(result.accelerated.months)
                   ? formatMonthYear(payoffDate, "long")
@@ -191,10 +191,10 @@ export function LoanPayoffCalculator() {
               }
               note={
                 result.accelerated.status === "non-amortizing"
-                  ? `This payment never pays off the loan. Pay more than ${formatMoney(Math.ceil(monthlyInterest))} a month, the interest charged each month, to start reducing the balance.`
+                  ? `Interest adds ${formatMoney(Math.ceil(monthlyInterest))} a month. Pay more than that and the loan starts to go down.`
                   : result.accelerated.status === "horizon-exceeded"
-                    ? "At this payment the loan isn't paid off within 100 years. Raise the payment to see a payoff date."
-                    : `${formatDurationLong(result.accelerated.months)} from now, if payments start next month.`
+                    ? "Raise the payment to see a payoff date."
+                    : `${formatDurationLong(result.accelerated.months)} from now.`
               }
               tone="positive"
               stats={[
@@ -204,50 +204,54 @@ export function LoanPayoffCalculator() {
                     ? formatMoney(result.accelerated.interest)
                     : "Keeps growing",
                 },
+                ...(hasExtra ? [
                 {
                   label: "Interest saved",
                   value: Number.isFinite(result.interestSaved)
                     ? formatMoney(result.interestSaved)
                     : "—",
-                  tone: "positive",
+                  tone: "positive" as const,
                 },
                 {
                   label: "Time saved",
                   value: Number.isFinite(result.monthsSaved)
-                    ? formatDurationMonths(result.monthsSaved)
+                    ? formatDurationLong(result.monthsSaved)
                     : result.standard.status !== "paid-off" && result.accelerated.status === "paid-off"
-                      ? "Standard plan never pays off"
+                      ? "Never paid off without it"
                       : "—",
-                  tone: "positive",
+                  tone: "positive" as const,
                 },
+                ] : []),
               ]}
             />
+            {hasExtra ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-xs text-muted">Current payment only</p>
+                <p className="text-xs text-muted">Without extra</p>
                 <p className="mt-1 text-lg font-semibold">
-                  {formatMoney(monthlyPayment)}/mo
+                  {formatMoney(monthlyPayment)} a month
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {Number.isFinite(result.standard.months)
                     ? formatDurationLong(result.standard.months)
-                    : result.standard.status === "non-amortizing" ? "Never pays off" : "Not paid off within 100 years"}
-                  {result.standard.status === "paid-off" ? ` · ${formatMoney(result.standard.interest)} interest` : ""}
+                    : result.standard.status === "non-amortizing" ? "Never paid off" : "Over 100 years"}
+                  {result.standard.status === "paid-off" ? `, ${formatMoney(result.standard.interest)} in interest` : ""}
                 </p>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-card p-4">
-                <p className="text-xs text-muted">With extra payment</p>
+                <p className="text-xs text-muted">With extra</p>
                 <p className="mt-1 text-lg font-semibold text-primary">
-                  {formatMoney(monthlyPayment + extraPayment)}/mo
+                  {formatMoney(monthlyPayment + extraPayment)} a month
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {Number.isFinite(result.accelerated.months)
                     ? formatDurationLong(result.accelerated.months)
-                    : result.accelerated.status === "non-amortizing" ? "Never pays off" : "Not paid off within 100 years"}
-                  {result.accelerated.status === "paid-off" ? ` · ${formatMoney(result.accelerated.interest)} interest` : ""}
+                    : result.accelerated.status === "non-amortizing" ? "Never paid off" : "Over 100 years"}
+                  {result.accelerated.status === "paid-off" ? `, ${formatMoney(result.accelerated.interest)} in interest` : ""}
                 </p>
               </div>
             </div>
+            ) : null}
             <InteractiveChart model={chartModel!} />
           </>
         )
@@ -257,7 +261,7 @@ export function LoanPayoffCalculator() {
           <>
             <ResultDetailSection
               title="Payoff schedule"
-              description="Payments, principal, interest and remaining balance with your extra payment included."
+              description={hasExtra ? "With your extra payments included." : undefined}
             >
               {result.accelerated.schedule.length ? (
                 <LoanScheduleTable schedule={result.accelerated.schedule} />
@@ -294,7 +298,7 @@ function LoanScheduleTable({ schedule }: { schedule: LoanPayoffRow[] }) {
     <div className="mt-6">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <PeriodModeToggle
-          label="Payoff schedule period"
+          label="Show by"
           value={mode}
           onChange={setMode}
           options={[{ value: "yearly", label: "Yearly" }, { value: "monthly", label: "Monthly" }]}
@@ -302,17 +306,16 @@ function LoanScheduleTable({ schedule }: { schedule: LoanPayoffRow[] }) {
         {mode === "monthly" ? <YearSelector value={selectedYear} years={yearNumbers} onChange={setYear} /> : null}
       </div>
       <ResultDataTable
-        caption={mode === "yearly" ? "Yearly extra-payment schedule" : `Monthly extra-payment schedule, year ${selectedYear}`}
+        caption={mode === "yearly" ? "Payments by year" : `Payments by month, year ${selectedYear}`}
         columns={[
           { key: "period", label: mode === "yearly" ? "Year" : "Month" },
-          { key: "payment", label: "Payment" },
-          { key: "principal", label: "Principal", tone: "principal" },
-          { key: "interest", label: "Interest", tone: "interest" },
-          { key: "remaining", label: "Remaining" },
+          { key: "payment", label: "You pay" },
+          { key: "principal", label: "To the loan", tone: "principal" },
+          { key: "interest", label: "To interest", tone: "interest" },
+          { key: "remaining", label: "Still owed" },
         ]}
         previewCount={mode === "yearly" ? 4 : undefined}
         expandLabel={`View all ${years.length} years`}
-        note={mode === "monthly" ? `Showing ${monthly.length} of ${schedule.length} payments` : undefined}
         rows={
           mode === "yearly"
             ? years.map((row) => ({

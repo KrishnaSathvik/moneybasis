@@ -2,37 +2,36 @@ import { test, expect, type Page } from '@playwright/test';
 
 const out = 'output/playwright/calculator-result-ux-v2';
 const details: Record<string, string> = {
-  mortgage: 'Amortization schedule',
-  'compound-interest': 'Growth by year',
-  retirement: 'Retirement projection',
-  'savings-goal': 'Savings timeline',
-  budget: 'Expense breakdown',
-  'salary-hourly': 'Pay & tax breakdown',
+  mortgage: 'Payment schedule',
+  'compound-interest': 'Year by year',
+  retirement: 'Your savings by age',
+  'savings-goal': 'Year by year',
+  budget: 'Your expenses',
+  'salary-hourly': 'Where your yearly pay goes',
   'loan-payoff': 'Payoff schedule',
-  'debt-snowball': 'Debt payoff timeline',
-  'net-worth': 'Assets & liabilities',
-  'rent-vs-buy': 'Cost comparison',
+  'credit-card-payoff': 'What paying more does',
+  'debt-snowball': 'When each debt is gone',
+  'rent-vs-buy': 'What you’d pay',
 };
 
 async function calculate(page: Page) {
   await expect(page.locator('.calculator-summary')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Check your inputs');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).not.toContainText('Check your numbers');
 }
 
 test('mortgage exposes chart data, schedule preview and year paging', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/calculators/mortgage');
   await calculate(page);
-  const results = page.getByRole('region', { name: 'Calculation results' });
+  const results = page.getByRole('region', { name: 'Calculator', exact: true });
   await expect(results).not.toContainText('Detailed breakdown / schedule');
   await expect(results).not.toContainText('Choose a point');
   await expect(results.getByRole('button', { name: 'View chart data' })).toHaveCount(0);
   await expect(results.getByRole('heading', { name: 'Chart data' })).toHaveCount(0);
-  await expect(results.getByRole('heading', { name: 'Amortization schedule' })).toBeVisible();
-  await expect(results).toContainText('See how each payment is divided');
+  await expect(results.getByRole('heading', { name: 'Payment schedule' })).toBeVisible();
   await expect(results.locator('.result-table tbody tr')).toHaveCount(4);
   await expect(results.getByRole('button', { name: 'View all 30 years' })).toBeVisible();
-  await expect(results.getByRole('button', { name: 'Download full CSV' })).toBeVisible();
+  await expect(results.getByRole('button', { name: 'Download', exact: true })).toBeVisible();
   await page.locator('#results').screenshot({ path: `${out}/mortgage-chart-normal.png`, style: 'header.sticky { visibility: hidden; }' });
 
   const chart = page.locator('.interactive-chart').first();
@@ -46,14 +45,13 @@ test('mortgage exposes chart data, schedule preview and year paging', async ({ p
   await expect(results.locator('.result-detail tbody tr')).toHaveCount(30);
   await page.locator('.result-detail').screenshot({ path: `${out}/mortgage-yearly-full.png`, style: 'header.sticky { visibility: hidden; }' });
 
-  await results.getByRole('group', { name: 'Amortization period' }).getByRole('button', { name: 'Monthly', exact: true }).click();
+  await results.getByRole('group', { name: 'Show by' }).getByRole('button', { name: 'Monthly', exact: true }).click();
   await expect(results.getByRole('combobox', { name: 'Year' })).toBeVisible();
   await expect(results.locator('.result-detail tbody tr')).toHaveCount(12);
-  await expect(results).toContainText('Showing 12 of 360 payments');
   await page.locator('.result-detail').screenshot({ path: `${out}/mortgage-monthly-year.png`, style: 'header.sticky { visibility: hidden; }' });
 
   await page.setViewportSize({ width: 390, height: 1000 });
-  await expect(results.getByRole('heading', { name: 'Amortization schedule' })).toBeVisible();
+  await expect(results.getByRole('heading', { name: 'Payment schedule' })).toBeVisible();
   await page.locator('.result-detail').screenshot({ path: `${out}/mortgage-schedule-mobile.png`, style: 'header.sticky { visibility: hidden; }' });
 });
 
@@ -62,7 +60,7 @@ for (const [slug, title] of Object.entries(details)) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/calculators/${slug}`);
     await calculate(page);
-    const results = page.getByRole('region', { name: 'Calculation results' });
+    const results = page.getByRole('region', { name: 'Calculator', exact: true });
     await expect(results).not.toContainText('Detailed breakdown / schedule');
     await expect(results.getByText('View data', { exact: true })).toHaveCount(0);
     await expect(results.getByRole('button', { name: 'View chart data' })).toHaveCount(0);

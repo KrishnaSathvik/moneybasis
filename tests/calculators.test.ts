@@ -10,7 +10,6 @@ import { calculateSavingsGoal } from "@/lib/calculators/savings-goal";
 import { calculateDebtSnowball, defaultDebts } from "@/lib/calculators/debt-snowball";
 import { calculateRentVsBuy } from "@/lib/calculators/rent-vs-buy";
 import { getTaxYearData } from "@/data/tax";
-import { formatDurationLong, formatDurationMonths } from "@/lib/format";
 
 describe("mortgage", () => {
   it("matches the standard 30-year fixed amortization formula", () => {
@@ -224,11 +223,3 @@ describe("rent vs buy", () => {
   });
 });
 
-describe("formatDurationMonths", () => {
-  it("formats mixed year/month spans", () => {
-    expect(formatDurationMonths(14)).toBe("1y 2m");
-    expect(formatDurationMonths(24)).toBe("2 yrs");
-    expect(formatDurationMonths(800)).toBe("50+ yrs");
-    expect(formatDurationLong(62)).toBe("5 years 2 months");
-  });
-});

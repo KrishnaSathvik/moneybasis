@@ -6,27 +6,18 @@ for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const cards = page.locator('.learning-card');
+    const cards = page.locator('main a[href^="/guides/"]');
     await expect(cards).toHaveCount(3);
-    const geometry = await cards.evaluateAll(nodes => nodes.map(node => {
-      const rect = node.getBoundingClientRect();
-      const preview = node.querySelector('.learning-preview')!.getBoundingClientRect();
-      const cta = node.querySelector('.learning-cta')!.getBoundingClientRect();
-      return { x: rect.x, y: rect.y, height: rect.height, preview: preview.height, cta: cta.y - rect.y };
-    }));
-    expect(new Set(geometry.map(x => x.height)).size).toBe(1);
-    expect(new Set(geometry.map(x => x.preview)).size).toBe(1);
-    expect(new Set(geometry.map(x => x.cta)).size).toBe(1);
-    expect(new Set(geometry.map(x => x.x)).size).toBe(width >= 960 ? 3 : width >= 640 ? 2 : 1);
+    const columns = await cards.evaluateAll(nodes => new Set(nodes.map(node => node.getBoundingClientRect().x)).size);
+    expect(columns).toBe(width >= 1024 ? 3 : width >= 640 ? 2 : 1);
     expect(await cards.evaluateAll(nodes => nodes.every(node => [...node.querySelectorAll('*')].every(child => child.scrollWidth <= child.clientWidth + 1)))).toBe(true);
     await expect(page.locator('.mortgage-demo-grid')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if ([1440, 1024, 390].includes(width)) {
       await page.screenshot({ path: `output/playwright/final-ui/home-${width}.png`, fullPage: true });
-      await page.locator('.learning-grid').screenshot({ path: `output/playwright/final-ui/learning-${width}.png`, style: "header.sticky { visibility: hidden; }" });
     }
     await page.goto('/how-it-works');
-    const nav = page.getByRole('navigation', { name: 'Calculator explanations' });
+    const nav = page.getByRole('navigation', { name: 'Calculators' });
     const select = page.getByRole('combobox', { name: 'Choose a calculator' });
     if (width >= 768) {
       await expect(nav).toBeVisible();

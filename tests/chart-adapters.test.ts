@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, salaryChart, netWorthChart, netWorthProjection, rentBuyChart } from '@/lib/chart-data/adapters';
+import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, salaryChart, netWorthChart, netWorthProjection, rentBuyChart, creditCardChart } from '@/lib/chart-data/adapters';
 import { calculateMortgage } from '@/lib/calculators/mortgage';
 import { calculateInvestment } from '@/lib/calculators/investment';
 import { calculateRetirement } from '@/lib/calculators/retirement';
@@ -9,6 +9,7 @@ import { calculateDebtSnowball, defaultDebts } from '@/lib/calculators/debt-snow
 import { calculateBudget, defaultBudgetCategories } from '@/lib/calculators/budget';
 import { calculateSalary } from '@/lib/calculators/salary';
 import { calculateNetWorth, defaultAssets, defaultLiabilities, sumLedger, groupLedger } from '@/lib/calculators/net-worth';
+import { calculateCreditCardPayoff } from '@/lib/calculators/credit-card-payoff';
 import { calculateRentVsBuy } from '@/lib/calculators/rent-vs-buy';
 
 it('mortgage yearly balance uses the engine schedule and does not add balance to cumulative interest', () => {
@@ -31,7 +32,7 @@ it('compound chart preserves signed losses and adds today’s-dollar view from e
   expect(v.points.at(-1)!.values[1]).toBeLessThan(0);
   const inflated = calculateInvestment({ startingAmount: 10000, monthlyContribution: 0, annualReturnPercent: 7, years: 2, inflationPercent: 3 });
   const views = investmentChart(inflated).views;
-  expect(views.map((view) => view.label)).toEqual(['Nominal', "Today's dollars"]);
+  expect(views.map((view) => view.label)).toEqual(['Future dollars', 'At today’s prices']);
   inflated.series.forEach((p, i) => expect(views[1].points[i].values[0]).toBe(p.realPortfolio));
 });
 
@@ -45,7 +46,7 @@ it('retirement separates phases, exposes lossless tooltip fields and marks deple
   expect(d.points.slice(1).map((p) => p.values[0])).toEqual(r.series.filter((p) => p.phase === 'drawdown').map((p) => p.value));
   expect(d.points.at(-1)!.values[0]).toBe(0);
   expect(d.markers!.at(-1)!.index).toBe(d.points.length - 1);
-  expect(retirementChart(r).summary).toMatch(/Savings run out around age/);
+  expect(retirementChart(r).summary).toMatch(/It runs out around age/);
 });
 
 it('savings retains yearly engine values, signed growth and only reached milestones', () => {
@@ -70,7 +71,7 @@ it('loan uses paired engine balances including post-payoff zero and horizon stat
   r.series.forEach((p, i) => expect(v.points[i].values.slice(0, 2)).toEqual([p.standardBalance, p.extraBalance]));
   expect(v.points.at(-1)!.values.slice(0, 2)).toEqual([1, 0]);
   expect(v.markers![0]).toMatchObject({ label: 'Start', index: 0 });
-  expect(v.markers!.filter((m) => m.label.includes('payoff'))).toHaveLength(1);
+  expect(v.markers!.filter((m) => m.label.includes('Paid off'))).toHaveLength(1);
 });
 
 it.each(['snowball', 'avalanche'] as const)('debt stack matches total debt for %s, preserving payoff markers', (method) => {
@@ -122,13 +123,13 @@ it('rent/buy maps selected horizon and crossover exactly and excludes invested r
   const [v, costs] = rentBuyChart(r).views;
   expect(v.points).toHaveLength(r.series.length);
   r.series.forEach((p, i) => expect(v.points[i].values.slice(0, 2)).toEqual([p.buyNetWorth, p.rentNetWorth]));
-  const horizon = v.markers!.find((m) => m.label === 'Your planned stay')!;
+  const horizon = v.markers!.find((m) => m.label === 'When you plan to leave')!;
   expect(horizon.chip).toMatch(/Your stay/);
   expect(v.points[horizon.index].values.slice(0, 2)).toEqual([r.buyAtHorizon, r.rentAtHorizon]);
   if (r.breakevenYear !== null) {
-    const crossover = v.markers!.find((m) => m.label.includes('pulls ahead'))!;
+    const crossover = v.markers!.find((m) => m.label.includes('gets ahead'))!;
     expect(crossover.index).toBe(r.series.findIndex((p) => p.year === r.breakevenYear));
-    expect(crossover.chip).toMatch(/Buying pulls ahead/);
+    expect(crossover.chip).toMatch(/Buying gets ahead/);
   }
   expect(costs.points.some((p) => /invested|down payment/i.test(p.label))).toBe(false);
 });
@@ -152,9 +153,21 @@ it('chart series use semantic category tones rather than winner-loss colors', ()
 it('loan chart stops at 10 years when no plan pays off, and at the last payoff otherwise', () => {
   const never = loanChart(calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 0 }));
   expect(never.views[0].points.at(-1)!.x).toBe(120);
-  expect(never.summary).toContain('never pays off');
+  expect(never.summary).toContain('never paid off');
   expect(never.summary).not.toContain('non-amortizing');
   const rescued = loanChart(calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 200 }));
   const accelerated = calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 200 }).accelerated.months;
   expect(rescued.views[0].points.at(-1)!.x).toBe(accelerated);
+});
+
+it('credit card chart follows both plans and stops where the slower one ends', () => {
+  const r = calculateCreditCardPayoff({ mode: 'fixed', balance: 5000, aprPercent: 22, monthlyPayment: 200 });
+  const view = creditCardChart(r).views[0];
+  expect(view.points).toHaveLength(r.minimum.months + 1);
+  expect(view.points[0].values).toEqual([5000, 5000]);
+  expect(view.points[r.chosen.months].values[1]).toBe(0);
+  expect(view.points.at(-1)!.values).toEqual([0, 0]);
+  const never = creditCardChart(calculateCreditCardPayoff({ mode: 'fixed', balance: 5000, aprPercent: 22, monthlyPayment: 50 }));
+  expect(never.summary).toContain('never paid off');
+  expect(never.views[0].points.at(-1)!.values[0]).toBe(0);
 });

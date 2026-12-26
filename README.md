@@ -4,8 +4,6 @@ Understand the numbers behind your money.
 
 MoneyBasis is a collection of free, privacy-first financial calculators for mortgages, investing, retirement, budgeting, debt, savings and everyday money decisions.
 
-Each calculator is designed to show not only the result, but also the assumptions, methodology and visual breakdown behind it.
-
 Free · Private · No account required · Transparent calculations
 
 ## Calculators
@@ -14,7 +12,7 @@ Free · Private · No account required · Transparent calculations
 | --- | --- |
 | Plan a home | [Mortgage](/calculators/mortgage), [Rent vs Buy](/calculators/rent-vs-buy) |
 | Grow your money | [Compound Interest](/calculators/compound-interest), [Retirement](/calculators/retirement), [Savings Goal](/calculators/savings-goal), [Net Worth](/calculators/net-worth) |
-| Manage your money | [Budget](/calculators/budget), [Salary ↔ Hourly](/calculators/salary-hourly), [Loan Payoff](/calculators/loan-payoff), [Debt Snowball](/calculators/debt-snowball) |
+| Manage your money | [Budget](/calculators/budget), [Salary ↔ Hourly](/calculators/salary-hourly), [Loan Payoff](/calculators/loan-payoff), [Credit Card Payoff](/calculators/credit-card-payoff), [Debt Snowball](/calculators/debt-snowball) |
 
 ## Tech stack
 

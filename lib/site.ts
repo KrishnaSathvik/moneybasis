@@ -3,13 +3,13 @@ export const SITE_TAGLINE = "Clear tools for everyday money decisions.";
 export const SITE_TITLE =
   "MoneyBasis — Free Financial Calculators for Everyday Money Decisions";
 export const SITE_DESCRIPTION =
-  "Free calculators for mortgages, investing, retirement, budgeting, debt, savings and more. Clear results, transparent formulas and no account required.";
+  "Free calculators for mortgages, investing, retirement, budgeting, credit cards, debt and savings. Clear results and no account needed.";
 export const SITE_SHORT_DESCRIPTION =
   "MoneyBasis provides free financial calculators for everyday money decisions.";
 export const SITE_STANDARD_DESCRIPTION =
-  "MoneyBasis is a free, privacy-first collection of financial calculators for mortgages, investing, retirement, budgeting, debt, savings and everyday money planning. Calculations are designed to be clear, transparent and easy to understand.";
+  "MoneyBasis is a free set of money calculators for mortgages, investing, retirement, budgeting, credit cards, debt and savings. Your numbers stay in your browser.";
 export const SITE_LONG_DESCRIPTION =
-  "MoneyBasis helps people understand the numbers behind everyday financial decisions through free interactive calculators, visual breakdowns and transparent calculations. Explore mortgage payments, investment growth, retirement savings, debt payoff, budgeting, net worth, savings goals and rent-versus-buy scenarios without creating an account.";
+  "MoneyBasis helps people work out everyday money questions with free calculators and plain guides: mortgage payments, investment growth, retirement savings, credit card and debt payoff, budgets, net worth, savings goals and renting versus buying. No account needed.";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://moneybasis.app";
 const PRODUCTION_GA_ID = "G-5S6MBPSWG6";
@@ -21,13 +21,10 @@ const PRODUCTION_GA_ID = "G-5S6MBPSWG6";
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_ID ?? (process.env.VERCEL_ENV === "production" ? PRODUCTION_GA_ID : "");
 export const GITHUB_URL =
-  "https://github.com/KrishnaSathvik/financelab-project";
+  "https://github.com/KrishnaSathvik/moneybasis";
 export const AUTHOR_NAME = "Krishna Sathvik";
-export const TAX_YEAR = 2026;
 /** Date calculator and site pages last changed in substance; bump it with content updates (used by the sitemap). */
-export const SITE_CONTENT_UPDATED = "2026-12-10";
-export const DISCLAIMER_LINE =
-  "Educational estimates only. MoneyBasis does not provide financial, investment, tax or legal advice.";
+export const SITE_CONTENT_UPDATED = "2026-12-26";
 export const THEME_COLOR = "#ffffff";
 export const THEME_COLOR_DARK = "#0a0a0a";
 

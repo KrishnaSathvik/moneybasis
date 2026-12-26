@@ -14,4 +14,6 @@ export type TaxYearData = {
   socialSecurityWageBase: number;
   socialSecurityRate: number;
   medicareRate: number;
+  /** Most a worker under 50 can put into a 401(k) that year. */
+  retirement401kLimit: number;
 };

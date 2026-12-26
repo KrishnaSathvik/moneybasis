@@ -1,9 +1,10 @@
-import { financialSources, sourceLinks } from "@/lib/sources";
+import { sourceLinks } from "@/lib/sources";
 export const calculatorSlugs = [
   "mortgage",
   "compound-interest",
   "salary-hourly",
   "loan-payoff",
+  "credit-card-payoff",
   "net-worth",
   "budget",
   "retirement",
@@ -21,54 +22,30 @@ export type CalculatorDefinition = {
   href: `/calculators/${CalculatorSlug}`;
   name: string;
   shortName: string;
+  /** One line on the home page card: what it answers. */
   description: string;
+  /** One line under the page title. */
   subtitle: string;
-  intro: string;
-  llmsSummary: string;
   title: string;
   metaDescription: string;
-  icon: CalculatorSlug;
   category: CalculatorCategoryId;
   related: CalculatorSlug[];
-  inputs: string[];
   formula: string;
   formulaNote: string;
   assumptions: string[];
   sources: { label: string; href: string }[];
   faqs: { question: string; answer: string }[];
   ogDescription: string;
-  dataNote?: {
-    label: string;
-    value: string;
-    sourceLabel: string;
-    sourceHref: string;
-  };
 };
 
 export const calculatorCategories: {
   id: CalculatorCategoryId;
   title: string;
-  description: string;
   slugs: CalculatorSlug[];
 }[] = [
-  {
-    id: "home",
-    title: "Plan a Home",
-    description: "Estimate housing costs and compare buying with renting under your own assumptions.",
-    slugs: ["mortgage", "rent-vs-buy"],
-  },
-  {
-    id: "grow",
-    title: "Save & Grow",
-    description: "Explore investment growth, retirement savings, goals and net worth.",
-    slugs: ["compound-interest", "retirement", "savings-goal", "net-worth"],
-  },
-  {
-    id: "manage",
-    title: "Manage Your Money",
-    description: "Compare income, expenses, loans and debt payoff using the numbers you enter.",
-    slugs: ["budget", "salary-hourly", "loan-payoff", "debt-snowball"],
-  },
+  { id: "home", title: "Plan a Home", slugs: ["mortgage", "rent-vs-buy"] },
+  { id: "grow", title: "Save & Grow", slugs: ["compound-interest", "retirement", "savings-goal", "net-worth"] },
+  { id: "manage", title: "Manage Your Money", slugs: ["budget", "salary-hourly", "loan-payoff", "credit-card-payoff", "debt-snowball"] },
 ];
 
 export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
@@ -77,414 +54,314 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     href: "/calculators/mortgage",
     name: "Mortgage Calculator",
     shortName: "Mortgage",
-    description: "Estimate your monthly payment with taxes and fees, total interest and amortization.",
-    subtitle:
-      "Estimate your monthly mortgage payment, including property tax, insurance, HOA and PMI, and see how your loan balance changes over time.",
-    intro:
-      "See your monthly payment on a fixed-rate home loan. Enter the home price, down payment, interest rate and loan term, and add taxes and fees if you want the full monthly cost.",
-    llmsSummary: "Estimate monthly principal and interest, total interest and amortization.",
+    description: "See your monthly house payment and the total interest you’d pay.",
+    subtitle: "See your monthly payment, the total interest, and how the loan shrinks each year.",
     title: "Mortgage Calculator — Monthly Payment & Amortization | MoneyBasis",
     metaDescription:
-      "Calculate monthly mortgage principal and interest, total interest, total loan cost and an amortization schedule using your home price, down payment, rate and term.",
-    icon: "mortgage",
+      "See your monthly mortgage payment, total interest and a year-by-year payment schedule. Add property tax, insurance, HOA and PMI for the full monthly cost.",
     category: "home",
     related: ["rent-vs-buy", "savings-goal", "loan-payoff"],
-    inputs: ["homePrice", "downPayment", "interestRate", "loanTerm"],
     formula: "Monthly payment = Loan × r × (1 + r)^n ÷ ((1 + r)^n − 1)",
     formulaNote:
       "Loan is the home price minus your down payment. r is your yearly interest rate divided by 12. n is the number of monthly payments, so a 30-year loan has 360. At a 0% rate, the payment is just Loan ÷ n.",
     assumptions: [
-      "Property tax, home insurance, HOA fees and PMI are added only when you fill them in under Taxes, insurance & fees.",
-      "Your interest rate stays the same for the whole loan. Interest is charged monthly.",
-      "Every payment is made in full and on time.",
+      "Your interest rate stays the same for the whole loan.",
+      "You make every payment in full and on time.",
+      "Property tax, insurance, HOA and PMI count only if you fill them in.",
     ],
-    sources: sourceLinks("mortgage", "housing"),
+    sources: sourceLinks("mortgage", "housing", "mortgageRates"),
     faqs: [
-      { question: "How does a down payment change the result?", answer: "For the same home price, a bigger down payment means you borrow less. That lowers your monthly payment and the total interest you pay. Try a few amounts to compare." },
-      { question: "Can I see how each payment is split?", answer: "Yes. The Amortization schedule below the results shows how much of each payment goes to principal and to interest, and the balance left. Switch between Yearly and Monthly rows, or download the full schedule as a CSV file." },
-
-      {
-        question: "How do I calculate my monthly mortgage payment?",
-        answer:
-          "Use this formula: Monthly payment = Loan × r × (1 + r)^n ÷ ((1 + r)^n − 1). Loan is the amount you borrow. r is your yearly interest rate divided by 12. n is the total number of monthly payments.",
-      },
-      {
-        question: "Does this include taxes and insurance?",
-        answer:
-          "The payment always includes principal and interest. Fill in the optional Taxes, insurance & fees section (property tax, home insurance, HOA and PMI) to see your full estimated monthly cost.",
-      },
+      { question: "Does the payment include property tax and insurance?", answer: "Only if you fill them in. Without them, you see what you’d pay toward the loan itself. Most owners also pay property tax and home insurance every month, so add your own amounts to see the full cost." },
+      { question: "How does a bigger down payment help?", answer: "You borrow less, so your monthly payment and your total interest both go down. At 20% down or more, you usually don’t pay PMI either." },
+      { question: "What is PMI?", answer: "Private mortgage insurance. Lenders usually add it when you put down less than 20%. It protects the lender, not you, and it can come off later as you pay the loan down." },
     ],
-    ogDescription: "Monthly payment, amortization and total interest.",
+    ogDescription: "Your monthly payment and total interest.",
   },
   "compound-interest": {
     slug: "compound-interest",
     href: "/calculators/compound-interest",
     name: "Compound Interest Calculator",
     shortName: "Compound Interest",
-    description: "Explore how contributions and compound growth may affect an investment over time.",
-    subtitle: "Explore how contributions and compound growth can affect an investment over time.",
-    intro:
-      "See how your money could grow from a starting amount plus monthly deposits. The return you enter is a guess you pick, not a promise.",
-    llmsSummary:
-      "Estimate investment growth using a starting amount, recurring contributions, expected return and time period.",
+    description: "See how your savings or investments could grow over the years.",
+    subtitle: "See how your money could grow from a starting amount and monthly deposits.",
     title: "Compound Interest Calculator — Investment Growth | MoneyBasis",
     metaDescription:
-      "Estimate how an investment may grow over time using a starting amount, recurring contributions, expected annual return and investment period.",
-    icon: "compound-interest",
+      "See how your savings or investments could grow over any number of years, with a starting amount, monthly deposits and a yearly return you choose.",
     category: "grow",
     related: ["retirement", "savings-goal", "net-worth"],
-    inputs: ["startingBalance", "monthlyContribution", "annualReturn", "years"],
     formula: "Future value = Start × (1 + r)^n + Monthly deposit × ((1 + r)^n − 1) ÷ r",
     formulaNote:
-      "Start is your initial investment. r is the monthly growth rate that matches your yearly return and compounding choice. n is the number of months. With a yearly deposit increase, the calculator adds it up month by month instead.",
+      "Start is the amount you begin with. r is the monthly growth rate that matches your yearly return and how often it compounds. n is the number of months. If your deposit goes up each year, the calculator adds it up month by month instead.",
     assumptions: [
-      "The return is a number you choose. The default is not a forecast or a promise.",
-      "The return you enter is a yearly rate before inflation. It is turned into a monthly rate based on the compounding frequency you pick: monthly rate = (1 + yearly rate ÷ times per year)^(times per year ÷ 12) − 1.",
-      "You add your deposit at the end of each month. If you set a yearly contribution increase, the deposit goes up once a year.",
-      "Taxes and fees are left out. If you enter inflation, the result also shows what the total would buy in today’s dollars.",
+      "Your money grows at the same rate every year. Real investments go up and down.",
+      "You add your deposit at the end of each month.",
+      "Taxes and fees are left out.",
     ],
     sources: sourceLinks("compound", "investment"),
     faqs: [
-      { question: "Does the result include my starting amount?", answer: "Yes. The future value includes your starting amount. Below it, you see your starting amount, your monthly contributions and the modeled growth as separate numbers." },
-      { question: "Can I compare different return assumptions?", answer: "Yes. Change only the annual return and keep everything else the same. The result and chart update. Each return is a what-if, not a forecast." },
-
-      {
-        question: "How often does this calculator compound?",
-        answer:
-          "You choose. The Compounding frequency menu offers annually, semiannually, quarterly, monthly (the default) or daily. Deposits still go in monthly, so the calculator turns your yearly return into a matching monthly rate. At the same yearly rate, more frequent compounding gives a slightly bigger result.",
-      },
+      { question: "What return should I use?", answer: "For a savings account, use the rate your bank pays. For investments, nobody knows the future return, so try a low, a middle and a high number and see how much the answer changes." },
+      { question: "What does “how often it compounds” mean?", answer: "It’s how often growth gets added to your balance and starts growing too. More often gives a slightly bigger result. If your bank gives you an APY, pick “Once a year”, because an APY already counts this." },
+      { question: "What about inflation?", answer: "Open More options and enter a yearly inflation rate. You’ll also see what the final amount would buy at today’s prices." },
     ],
-    ogDescription: "See how contributions and compound growth add up.",
+    ogDescription: "See how your money could grow.",
   },
   "salary-hourly": {
     slug: "salary-hourly",
     href: "/calculators/salary-hourly",
     name: "Salary ↔ Hourly Calculator",
     shortName: "Salary",
-    description: "Convert annual salary and hourly pay and estimate federal taxes and FICA.",
-    subtitle: "Convert annual and hourly compensation and explore estimated federal tax and FICA deductions.",
-    intro:
-      "Turn a yearly salary into an hourly rate, or the other way around, and estimate your take-home pay. It counts federal income tax, Social Security and Medicare, but not state or local taxes.",
-    llmsSummary: "Convert annual and hourly compensation and estimate supported federal tax components.",
+    description: "Turn a salary into hourly pay, or hourly into yearly, and see your take-home pay.",
+    subtitle: "Turn a salary into hourly pay, or hourly into yearly, and see about how much you’d take home.",
     title: "Salary to Hourly Calculator — Pay & Tax Estimate | MoneyBasis",
     metaDescription:
-      "Convert salary to hourly pay or hourly pay to annual salary and estimate federal income tax and FICA using clearly stated tax-year assumptions.",
-    icon: "salary-hourly",
+      "Convert salary to hourly pay or hourly to salary, and estimate your take-home pay after federal income tax, Social Security and Medicare for 2027, 2026 or 2025.",
     category: "manage",
     related: ["budget", "savings-goal", "retirement"],
-    inputs: ["annualSalary", "hourlyWage", "hoursPerWeek", "filingStatus"],
-    formula: "Take-home pay = Pay before tax − Pre-tax deductions − Federal income tax − Social Security − Medicare",
+    formula: "Take-home pay = Pay before tax − 401(k), health insurance and similar − Federal income tax − Social Security − Medicare",
     formulaNote:
-      "Everything is worked out for one worker over a full year, then split into monthly, every-two-weeks, weekly and hourly amounts. Federal income tax uses the brackets for the tax year you pick. It’s an estimate, not your actual paycheck withholding.",
+      "It works out one full year of pay, then splits it into months, weeks and hours. Your actual paycheck can differ a little, because your employer uses the choices on your W-4 form.",
     assumptions: [
-      "The tax year is 2026 unless you pick 2025. Sources for both years are listed on the page.",
-      "Only the federal standard deduction is used. Tax credits and itemized deductions are left out.",
-      "State and local taxes, tax credits and a spouse’s income are left out. Married filing jointly assumes only one of you works.",
-      "Social Security tax stops at the wage base: $184,500 for 2026 ($176,100 for 2025).",
-      "Medicare is 1.45% of your wages, plus 0.9% on wages over $200,000 if you file single or head of household, or over $250,000 if you are married filing jointly.",
-      "A traditional 401(k) lowers the pay used for income tax, but not for Social Security and Medicare. Health insurance and other pre-tax entries lower both.",
+      "State and local taxes are not included.",
+      "It uses the standard deduction. Tax credits and other deductions are not included.",
+      "Married filing jointly assumes only one of you works.",
+      "Social Security tax stops at $192,300 of pay in 2027 ($184,500 in 2026, $176,100 in 2025).",
+      "Medicare takes an extra 0.9% of pay above $200,000, or above $250,000 if you’re married filing jointly.",
+      "A traditional 401(k) lowers your income tax, but not your Social Security and Medicare tax.",
     ],
-    sources: sourceLinks("irs2026", "irs2025", "ssa", "medicare"),
+    sources: sourceLinks("irs2027", "irs2026", "irs2025", "ssa", "medicare", "limits401k"),
     faqs: [
-      { question: "Can I see my pay by month, week or hour?", answer: "Yes. The main result is your monthly take-home pay. Below it, the Pay by period table shows take-home pay and pay before tax for a year, a month, every two weeks, a week and an hour." },
-      { question: "Which tax year does the estimate use?", answer: "2026, unless you pick 2025 in the Tax year menu. The year you pick shows above the result, and the estimate uses that year\u2019s tax brackets, standard deduction and Social Security wage base." },
-
-      {
-        question: "Does this include state tax?",
-        answer:
-          "No. State and local taxes are left out. The estimate covers federal income tax plus the Social Security and Medicare taxes taken from your pay.",
-      },
+      { question: "Does this include state tax?", answer: "No. It covers federal income tax, Social Security and Medicare. If your state has an income tax, you’ll take home less than this." },
+      { question: "Which tax year should I pick?", answer: "Pick the year you’re being paid in. For paychecks from January 2027 on, that’s 2027. For the tax return you file in early 2027, look at 2026." },
+      { question: "Why is my real paycheck different?", answer: "Your employer goes by your W-4 form, your benefits and your state. This gives you a close estimate for the whole year, not the exact amount of one paycheck." },
     ],
-    ogDescription: "Hourly, annual and estimated take-home pay for tax year 2026.",
-    dataNote: {
-      label: "Tax year",
-      value: "2026",
-      sourceLabel: "Internal Revenue Service",
-      sourceHref: financialSources.irs2026.url,
-    },
+    ogDescription: "Hourly, yearly and take-home pay.",
   },
   "loan-payoff": {
     slug: "loan-payoff",
     href: "/calculators/loan-payoff",
     name: "Loan Payoff Calculator",
     shortName: "Loan Payoff",
-    description: "Estimate payoff time, interest and the effect of additional payments.",
-    subtitle: "Estimate how long a loan may take to repay and see how additional payments can change the result.",
-    intro:
-      "See how long it could take to pay off a loan and how much interest you’ll pay. Add an extra payment to see how much time and money it could save.",
-    llmsSummary: "Estimate loan payoff time, interest and the impact of additional payments.",
+    description: "For a car, student or personal loan: see when it’s paid off and what paying extra saves.",
+    subtitle: "For a car, student or personal loan. See when you’ll be done and what paying extra saves.",
     title: "Loan Payoff Calculator — Payoff Time & Interest | MoneyBasis",
     metaDescription:
-      "Estimate how long a loan may take to repay and see how additional monthly payments can change payoff time and total interest.",
-    icon: "loan-payoff",
+      "See when your car, student or personal loan will be paid off, how much interest you’ll pay, and how much time and money an extra payment saves.",
     category: "manage",
-    related: ["debt-snowball", "budget", "mortgage"],
-    inputs: ["balance", "interestRate", "monthlyPayment", "extraPayment"],
-    formula: "Each month:\nInterest = Balance × r\nPrincipal paid = Payment − Interest\nNew balance = Balance − Principal paid",
+    related: ["credit-card-payoff", "debt-snowball", "mortgage"],
+    formula: "Each month:\nInterest = Balance × r\nNew balance = Balance + Interest − Payment",
     formulaNote:
-      "r is your yearly interest rate divided by 12. The calculator repeats this month by month until the balance reaches zero, for up to 100 years. If your payment doesn’t cover a month’s interest, the loan never gets paid off.",
+      "r is your yearly interest rate divided by 12. The calculator repeats this every month until the balance is zero.",
     assumptions: [
-      "Interest is charged each month on the balance you still owe.",
-      "Extra payments go fully toward the balance, not interest. A one-time extra payment is added in the month you choose.",
-      "The last payment is only what’s left to pay off the loan.",
-      "Fees, paused payments and changing interest rates are left out.",
+      "Your interest rate stays the same.",
+      "Extra payments all go toward what you owe.",
+      "Fees and skipped payments are left out.",
     ],
     sources: sourceLinks("mortgage", "debt"),
     faqs: [
-      { question: "How do I compare an extra payment?", answer: "Keep the balance, rate and current payment the same, then enter an extra monthly payment. The result shows the time and interest you’d save, and the chart compares your current plan with the extra-payment plan." },
-      { question: "Where can I see the principal paid?", answer: "Look at the Payoff schedule below the chart. It lists each payment, the principal, the interest and the balance left, with your extra payment included. Switch between Yearly and Monthly rows." },
-
-      {
-        question: "Why does it say the payment is too low?",
-        answer:
-          "Your monthly payment has to be more than that month’s interest. If it isn’t, the balance never goes down, so the loan never gets paid off.",
-      },
+      { question: "Can I use this for a credit card?", answer: "Use the Credit Card Payoff calculator instead. A card’s minimum payment shrinks as you pay it down, and that calculator handles it." },
+      { question: "Why does it say my payment is too low?", answer: "Your payment has to be more than the interest added each month. If it isn’t, the balance never goes down." },
+      { question: "How do I make sure extra money lowers my loan?", answer: "Ask your lender to put it toward the principal, which is the amount you still owe. Some lenders treat extra money as an early payment for next month unless you say so." },
     ],
-    ogDescription: "Payoff time, total interest and the impact of extra payments.",
+    ogDescription: "When you’ll be done and what paying extra saves.",
+  },
+  "credit-card-payoff": {
+    slug: "credit-card-payoff",
+    href: "/calculators/credit-card-payoff",
+    name: "Credit Card Payoff Calculator",
+    shortName: "Credit Card Payoff",
+    description: "For one credit card: see how long it takes if you pay the minimum, or more.",
+    subtitle: "See how long one card takes to pay off, and what you save by paying more than the minimum.",
+    title: "Credit Card Payoff Calculator — Minimum Payment vs Paying More | MoneyBasis",
+    metaDescription:
+      "See how long it takes to pay off a credit card if you pay only the minimum, how much interest you’ll pay, and how much a bigger monthly payment saves.",
+    category: "manage",
+    related: ["debt-snowball", "loan-payoff", "budget"],
+    formula: "Each month:\nInterest = Balance × APR ÷ 12\nMinimum payment = 1% of the balance + Interest (at least $35)\nNew balance = Balance + Interest − Payment",
+    formulaNote:
+      "The calculator repeats this every month until the balance is zero. Card companies set minimums in different ways. This is a common one, so check your statement for yours.",
+    assumptions: [
+      "You don’t buy anything new with the card.",
+      "Your interest rate stays the same, and there are no late fees.",
+      "Interest is added once a month. Most cards add it daily, which costs slightly more.",
+    ],
+    sources: sourceLinks("cardMinimums", "debt"),
+    faqs: [
+      { question: "Why does paying the minimum take so long?", answer: "Most of a minimum payment goes to interest, and the minimum gets smaller as you pay the card down. So you pay less and less each month, and the balance drops slowly." },
+      { question: "Is my card’s minimum the same as this?", answer: "It may be a little different. This uses 1% of the balance plus that month’s interest, and at least $35. Your statement shows your card’s real minimum." },
+      { question: "I have more than one card. What should I use?", answer: "Use the Debt Snowball calculator. It lets you list every card and loan, and shows which one to pay off first." },
+    ],
+    ogDescription: "Paying the minimum, or paying more.",
   },
   "net-worth": {
     slug: "net-worth",
     href: "/calculators/net-worth",
     name: "Net Worth Calculator",
     shortName: "Net Worth",
-    description: "Compare assets and liabilities and calculate your current net worth.",
-    subtitle: "Calculate net worth by subtracting total liabilities from total assets.",
-    intro:
-      "Your net worth is what you own minus what you owe. Turn on the projection to see how it could change, based on the growth, savings and debt payments you enter.",
-    llmsSummary: "Calculate net worth from assets and liabilities.",
+    description: "Add up what you own, take away what you owe, and see where you stand.",
+    subtitle: "Add up what you own and take away what you owe.",
     title: "Net Worth Calculator — Assets & Liabilities | MoneyBasis",
     metaDescription:
-      "Calculate your net worth by comparing assets and liabilities, then explore how changes in savings and debt may affect future estimates.",
-    icon: "net-worth",
+      "Add up what you own, subtract what you owe and see your net worth. Then see how it could change as you save and pay down debt.",
     category: "grow",
     related: ["retirement", "budget", "debt-snowball"],
-    inputs: ["assets", "liabilities"],
-    formula: "Net worth = Assets − Liabilities",
+    formula: "Net worth = What you own − What you owe",
     formulaNote:
-      "Assets are what you own. Liabilities are what you owe. The optional projection works month by month: assets grow and get your savings, and debts get interest and your payments. Once debts reach zero, that payment goes to your assets.",
+      "If you look ahead, it goes month by month: what you own grows and gets your savings, and what you owe gets interest and your payments. Once your debts are gone, that payment is added to your savings.",
     assumptions: [
-      "Asset growth and debt interest stay at the rates you pick. They are not forecasts.",
-      "Your monthly savings and debt payments stay the same every month.",
+      "When you look ahead, the growth and interest rates stay the same every year.",
+      "You save and pay the same amount every month.",
       "Inflation and taxes are left out.",
     ],
     sources: sourceLinks("netWorth"),
     faqs: [
-      { question: "Should I enter home equity or home value?", answer: "Enter the full home value as an asset and the mortgage balance as a liability. If you enter equity and also list the mortgage, the debt gets counted twice." },
-      { question: "Are my entries automatically saved?", answer: "No. Press Save to keep your list in this browser for next time. Nothing is uploaded. Press Forget to remove the saved copy. Sharing a link is a separate choice." },
-
-      {
-        question: "Is this a full financial plan?",
-        answer:
-          "No. It’s a simple snapshot, plus an optional projection. The projection shows which way things could go if your savings, returns and debt payments stay about the same.",
-      },
+      { question: "Do I enter my home’s full value?", answer: "Yes. Put the full value under what you own, and your mortgage under what you owe. If you enter only your share and also list the mortgage, the debt gets counted twice." },
+      { question: "Is my list saved?", answer: "Only if you press Save. It stays in this browser on this device, and nothing is uploaded. Press Forget to remove it." },
+      { question: "What if my net worth is negative?", answer: "It means you owe more than you own right now. That’s common early on, with student loans or a new mortgage. Checking again every few months shows whether you’re moving the right way." },
     ],
-    ogDescription: "Assets, liabilities and a private net-worth snapshot.",
+    ogDescription: "What you own minus what you owe.",
   },
   budget: {
     slug: "budget",
     href: "/calculators/budget",
     name: "Monthly Budget Planner",
     shortName: "Budget",
-    description: "Compare monthly income and expenses and understand your remaining cash flow.",
-    subtitle: "See where your monthly money goes and how much remains after expenses.",
-    intro:
-      "Add up your monthly take-home pay and your bills to see how much is left over each month. It also shows where your money goes.",
-    llmsSummary: "Compare monthly income and expenses and calculate remaining cash flow.",
+    description: "List your income and bills, and see what’s left each month.",
+    subtitle: "List your monthly income and bills to see where your money goes and what’s left.",
     title: "Monthly Budget Planner — Income & Expense Calculator | MoneyBasis",
     metaDescription:
-      "Build a simple monthly budget, compare income and expenses, calculate remaining cash flow and see your spending breakdown.",
-    icon: "budget",
+      "Make a simple monthly budget. Enter your take-home pay and your bills to see where your money goes and how much is left over.",
     category: "manage",
     related: ["savings-goal", "debt-snowball", "salary-hourly", "net-worth"],
-    inputs: ["monthlyIncome", "expenseCategories"],
-    formula: "Left over each month = Take-home income − Expenses\nShare left over = Left over each month ÷ Take-home income",
-    formulaNote:
-      "Expenses are all your spending categories added up. The share left over can’t be worked out when income is zero. Money left over isn’t savings until you actually set it aside.",
+    formula: "Left over each month = Take-home pay − Everything you spend",
+    formulaNote: "The share left over is that amount divided by your take-home pay.",
     assumptions: [
-      "Income is your take-home pay, after taxes.",
-      "Every category is a monthly amount. For a yearly bill, divide it by 12 first.",
-      "Bills are counted for the month as a whole, not by the day they’re due.",
+      "Income is what reaches your bank account, after taxes.",
+      "Every amount is for one month. For a yearly bill, divide it by 12 first.",
     ],
     sources: sourceLinks("budget"),
     faqs: [
-      { question: "How do I enter a yearly bill?", answer: "Divide the yearly amount by 12 and enter that as a monthly amount. For example, a $1,200 yearly bill becomes $100 a month." },
-      { question: "Does money left over mean I have saved it?", answer: "No. Left over is your income minus the expenses you entered. It only becomes savings when you move it into savings." },
-
-      {
-        question: "What does the share of income left over measure?",
-        answer:
-          "It’s the amount left over divided by your income. It isn’t a savings rate, because money left over only becomes savings when you set it aside.",
-      },
+      { question: "How do I enter a yearly bill?", answer: "Divide it by 12. A $1,200 yearly bill becomes $100 a month." },
+      { question: "Should I list savings as an expense?", answer: "Yes, if you want it to happen. Add a Savings line with the amount you plan to move each month. Then what’s left over is money you’re free to spend." },
+      { question: "Is my budget saved?", answer: "Only if you press Save. It stays in this browser on this device, and nothing is uploaded." },
     ],
-    ogDescription: "Monthly income, expenses and how much is left over each month.",
+    ogDescription: "Your income, your bills and what’s left.",
   },
   retirement: {
     slug: "retirement",
     href: "/calculators/retirement",
     name: "Retirement Calculator",
     shortName: "Retirement",
-    description: "Estimate retirement savings based on contributions, time and return assumptions.",
-    subtitle: "Explore how your savings could change between now and retirement under different assumptions.",
-    intro:
-      "See how much you could have saved by the time you retire, and how long it might last. The results are estimates based on your numbers, not promises.",
-    llmsSummary: "Estimate future retirement savings based on contributions, time and return assumptions.",
+    description: "See how much you could have when you retire and how long it might last.",
+    subtitle: "See how much you could have when you retire, and how long it might last.",
     title: "Retirement Calculator — Estimate Future Savings | MoneyBasis",
     metaDescription:
-      "Estimate retirement savings using your age, current balance, contributions, retirement age and expected-return assumptions.",
-    icon: "retirement",
+      "See how much you could have saved by retirement and how long it might last, counting Social Security and what you plan to spend.",
     category: "grow",
     related: ["compound-interest", "savings-goal", "net-worth"],
-    inputs: ["currentAge", "retirementAge", "currentSavings", "monthlyContribution", "annualReturn"],
-    formula: "Each month before retirement: New balance = Balance × (1 + r) + Monthly contribution\nMonthly income estimate = Savings at retirement × Withdrawal rate ÷ 12",
+    formula: "While you work: New balance = Balance × (1 + r) + Monthly deposit\nAfter you retire: New balance = Balance × (1 + r) − What you need from savings",
     formulaNote:
-      "r is your expected yearly return divided by 12. The withdrawal rate is a planning number you choose, not guaranteed income. Your spending is entered in today’s dollars, grown with inflation until you retire, then raised once a year.",
+      "r is your yearly return divided by 12. What you need from savings is your monthly spending minus Social Security and other income. You enter both at today’s prices, and the calculator raises them with inflation.",
     assumptions: [
-      "You keep contributing every month until your retirement age. If you set a yearly contribution increase, your contribution goes up once a year.",
-      "The expected return is a number you choose. It is not a prediction of what markets will do.",
-      "After you retire, the calculator uses your expected return or 5% a year, whichever is lower. That’s a planning choice, not a forecast.",
-      "Withdrawals are shown up to your life expectancy, which is 90 unless you change it.",
-      "Social Security, pensions and taxes are left out.",
-      "Inflation raises your spending target. The balances on the chart are in future dollars, not today’s dollars.",
+      "Your savings grow at the same rate every year. Real markets go up and down.",
+      "After you retire, savings grow at your return or 5% a year, whichever is lower.",
+      "Social Security and other income start when you retire and rise with inflation.",
+      "Taxes are left out.",
     ],
-    sources: sourceLinks("retirement"),
+    sources: sourceLinks("retirement", "socialSecurityPlanning"),
     faqs: [
-      { question: "What do the two monthly amounts mean?", answer: "The first is your estimated savings at retirement times your withdrawal rate, divided by 12. The second is the monthly spending you entered, grown with inflation to your retirement age. Comparing them gives a rough check. Neither one is guaranteed." },
-      { question: "Can I change the retirement age?", answer: "Yes. A later retirement age gives you more years to contribute and fewer years of withdrawals before your life expectancy. An earlier age does the opposite." },
-
-      {
-        question: "What is the 4% rule for retirement?",
-        answer:
-          "The 4% rule comes from the 1998 Trinity Study. It found that taking out 4% of your savings in the first year, then raising that amount with inflation, lasted through many past 30-year retirements with a mix of stocks and bonds. It’s a rule of thumb from history, not a promise.",
-      },
+      { question: "Where do I find my Social Security amount?", answer: "Sign in at ssa.gov to see your own estimate. Enter the monthly amount in today’s dollars, which is how Social Security shows it." },
+      { question: "What is the 4% rule?", answer: "A rule of thumb: take out 4% of your savings in your first year of retirement, then raise that amount with inflation each year. It comes from William Bengen’s 1994 study of past U.S. markets. It worked over many past 30-year stretches, but it isn’t a promise." },
+      { question: "What if my savings run out too early?", answer: "Try saving a bit more, retiring a year or two later, or spending less. Change one number at a time and see which helps you most." },
     ],
-    ogDescription: "Estimate your future retirement savings.",
+    ogDescription: "How much you could have, and how long it might last.",
   },
   "savings-goal": {
     slug: "savings-goal",
     href: "/calculators/savings-goal",
     name: "Savings Goal Calculator",
     shortName: "Savings Goal",
-    description: "Estimate how much to save each month toward a financial goal.",
-    subtitle: "Estimate the monthly savings that may reach a target under the assumptions you enter.",
-    intro:
-      "Find out how much to save each month to reach a goal by a set date. It counts what you’ve already saved and the growth rate you choose.",
-    llmsSummary: "Estimate the monthly savings needed to reach a specified financial goal.",
+    description: "Find out how much to save each month to reach a goal on time.",
+    subtitle: "Find out how much to save each month to reach your goal on time.",
     title: "Savings Goal Calculator — Monthly Savings Planner | MoneyBasis",
     metaDescription:
-      "Estimate how much you may need to save each month to reach a target amount based on your current savings, time horizon and return assumption.",
-    icon: "savings-goal",
+      "Find out how much to save each month to reach a goal by a certain date, counting what you’ve already saved and any interest you’ll earn.",
     category: "grow",
     related: ["compound-interest", "budget", "retirement"],
-    inputs: ["goalAmount", "currentSavings", "years", "annualReturn"],
-    formula: "Future gap = Goal − Current savings × (1 + r)^n\nMonthly deposit = Future gap ÷ Growth factor (or $0 if the gap is $0 or less)\nGrowth factor = ((1 + r)^n − 1) ÷ r; at r = 0, use n",
+    formula: "Still needed = Goal − What you’ve saved × (1 + r)^n\nMonthly deposit = Still needed ÷ (((1 + r)^n − 1) ÷ r)",
     formulaNote:
-      "First, the calculator grows what you’ve already saved. Then it finds the deposit, made at the end of each month, that covers the gap left over. r is your expected yearly return divided by 12. n is the number of months.",
+      "r is your yearly return divided by 12, and n is the number of months. With no return, it’s simply what’s still needed divided by the number of months.",
     assumptions: [
-      "Growth is added monthly, and the return stays the same the whole time. It’s a number you choose, not a forecast.",
-      "Any money you’ve already saved earns the same return as your new deposits.",
-      "Taxes, fees and inflation are left out.",
+      "Your savings grow at the same rate the whole time.",
+      "You save at the end of each month.",
+      "Taxes, fees and rising prices are left out.",
     ],
     sources: sourceLinks("savings", "compound"),
     faqs: [
-      { question: "What if I have already saved part of the goal?", answer: "Enter that amount in Already saved. The calculator starts from that balance and works out the monthly deposit for the rest." },
-      { question: "What happens if I change the time available?", answer: "Change Years to target and the monthly amount updates. More time usually means a smaller deposit. Set the expected return to 0% to see what you’d need without any growth." },
-
-      {
-        question: "What if I already have enough?",
-        answer:
-          "If what you’ve saved today can grow to the goal on its own at the return you entered, the monthly amount is $0. If your balance already meets the goal, the result says so.",
-      },
+      { question: "What return should I enter?", answer: "Use the rate your savings account pays. If you’re not sure, enter 0% to see what it takes with no interest at all." },
+      { question: "What if the monthly amount is too much?", answer: "Give yourself more time or pick a smaller goal. Change Years until you need it and watch the amount drop." },
     ],
-    ogDescription: "Monthly savings needed to reach a specific goal.",
+    ogDescription: "How much to save each month to get there.",
   },
   "debt-snowball": {
     slug: "debt-snowball",
     href: "/calculators/debt-snowball",
     name: "Debt Snowball Calculator",
     shortName: "Debt Snowball",
-    description: "Create an estimated debt payoff schedule based on balance-first repayment.",
-    subtitle:
-      "Organize debts from smallest balance to largest and estimate a snowball payoff schedule.",
-    intro:
-      "List your debts and how much you can pay each month to see when you could be debt-free. Compare the snowball method with the avalanche method.",
-    llmsSummary: "Estimate a debt payoff schedule using the debt snowball method.",
+    description: "For more than one debt: see which to pay first and when you’ll be debt-free.",
+    subtitle: "Got more than one debt? List them to see which to pay first and when you’ll be debt-free.",
     title: "Debt Snowball Calculator — Debt Payoff Planner | MoneyBasis",
     metaDescription:
-      "Organize debts from smallest balance to largest and estimate a debt snowball payoff schedule using your balances, rates and monthly payment budget.",
-    icon: "debt-snowball",
+      "List all your debts and see which to pay off first, when you’ll be debt-free, and whether the snowball or avalanche method saves you more.",
     category: "manage",
-    related: ["loan-payoff", "budget", "net-worth"],
-    inputs: ["debts", "monthlyBudget", "payoffMethod"],
-    formula: "Each month:\n1. Interest is added to every debt you still owe.\n2. Required minimum payments are reserved for every debt.\n3. The rest of your budget goes to the first debt in your payoff order.\n4. If that debt is paid off, the leftover money moves to the next debt in the same month.",
+    related: ["credit-card-payoff", "loan-payoff", "budget"],
+    formula: "Each month:\n1. Interest is added to every debt.\n2. Every debt gets its minimum payment.\n3. The rest of your money goes to the first debt on your list.\n4. When a debt is paid off, its payment moves to the next one.",
     formulaNote:
-      "Snowball puts the debt with the smallest starting balance first. Avalanche puts the highest interest rate (APR) first; if two rates match, the smaller balance goes first. Every debt gets its minimum payment before any extra money follows the order.",
+      "Snowball pays the smallest balance first. Avalanche pays the highest interest rate first.",
     assumptions: [
-      "Each debt’s minimum payment stays the same until it’s paid off. It’s never more than what you still owe.",
-      "Your monthly budget is the total you can pay toward all your debts each month.",
-      "Your budget has to cover all the minimum payments before a plan can be worked out.",
-      "The plan runs for up to 50 years.",
+      "Each minimum payment stays the same until that debt is paid off.",
+      "Interest rates stay the same, and you don’t borrow more.",
+      "Your monthly amount has to cover all the minimum payments.",
     ],
     sources: sourceLinks("debt"),
     faqs: [
-      { question: "How do I compare snowball and avalanche?", answer: "When both plans pay off, the result shows the interest you’d pay with the other method next to your own. To compare the payoff order and time too, keep the same debts and budget and switch the Payoff method." },
-      { question: "Why is my budget too low?", answer: "Your monthly budget has to cover every minimum payment. It also has to be more than the interest your debts add each month, or the balances keep growing. Raise the budget or check your minimums." },
-
-      {
-        question: "How does the debt snowball method work?",
-        answer:
-          "You pay the minimum on every debt and put any extra money toward the smallest balance. When that debt is gone, its payment rolls into the next smallest debt.",
-      },
+      { question: "Snowball or avalanche?", answer: "Avalanche usually costs less, because it goes after the highest interest rate first. Snowball gives you a quicker first win, because it clears the smallest debt first. Both work if you stick with them." },
+      { question: "Why does it say my budget is too low?", answer: "Your monthly amount has to cover every minimum payment, and it has to be more than the interest added each month. Raise it, or check that your minimums are right." },
+      { question: "I only have one credit card. Do I need this?", answer: "No. The Credit Card Payoff calculator is simpler for one card." },
     ],
-    ogDescription: "Smallest-balance-first payoff plan and debt-free timeline.",
+    ogDescription: "Which debt to pay first, and when you’ll be done.",
   },
   "rent-vs-buy": {
     slug: "rent-vs-buy",
     href: "/calculators/rent-vs-buy",
     name: "Rent vs Buy Calculator",
     shortName: "Rent vs Buy",
-    description: "Compare estimated long-term outcomes of buying versus renting and investing.",
-    subtitle: "Compare two financial scenarios using your own assumptions.",
-    intro:
-      "Compare where you could end up if you buy a home or keep renting and invest the difference. The answer depends on your numbers, and neither choice wins for everyone.",
-    llmsSummary: "Compare estimated financial outcomes of renting and buying under selected assumptions.",
+    description: "See whether buying a home or renting leaves you with more money.",
+    subtitle: "See which one leaves you with more money after the years you plan to stay.",
     title: "Rent vs Buy Calculator — Compare Long-Term Costs | MoneyBasis",
     metaDescription:
-      "Compare estimated long-term financial outcomes of renting versus buying using home price, mortgage rate, rent, appreciation and investment-return assumptions.",
-    icon: "rent-vs-buy",
+      "See whether renting or buying a home leaves you with more money after the years you plan to stay, using your home price, rent, mortgage rate and costs.",
     category: "home",
     related: ["mortgage", "compound-interest", "savings-goal"],
-    inputs: ["homePrice", "downPayment", "interestRate", "monthlyRent", "years"],
-    formula: "If you buy = Home value − Selling costs − Loan balance + Buyer’s investments\nIf you rent = Renter’s investments",
+    formula: "If you buy = What the home sells for − Selling costs − What you still owe + What you invested\nIf you rent = What you invested",
     formulaNote:
-      "Both start with the same cash. The buyer spends it on the down payment and closing costs; the renter invests it. Each month, whoever spends less invests the difference. Investments grow at your yearly return divided by 12.",
+      "Both start with the same cash. The buyer puts it into the home, and the renter invests it. After that, whoever spends less in a month invests the difference.",
     assumptions: [
-      "Closing costs start at 3% of the home price. You can change this.",
-      "Property tax, home insurance and maintenance start at the yearly dollar amounts you enter. The defaults are about 1.2%, 0.5% and 1.0% of the home price. They are planning numbers, not your local tax rate.",
-      "Those three costs rise each year at the same rate as the home’s value.",
-      "The home’s value grows smoothly at the yearly appreciation rate you enter. Rent goes up once a year by the rent increase you enter.",
-      "The loan has the fixed term you choose. Mortgage payments stop once it’s paid off.",
-      "Selling costs (6% of the sale price by default) come out of the buyer’s result.",
-      "Appreciation, rent increases and investment returns are numbers you choose, not forecasts.",
-      "PMI, tax deductions and moving costs are left out.",
+      "Home price, rent and investments each go up at the steady rate you enter.",
+      "Property tax, insurance and maintenance rise along with the home’s value.",
+      "The renter really does invest what they save. If you’d spend it instead, renting looks better here than it would be.",
+      "PMI, tax breaks and moving costs are left out.",
     ],
-    sources: sourceLinks("mortgage", "housing"),
+    sources: sourceLinks("mortgage", "housing", "mortgageRates"),
     faqs: [
-      { question: "Why can “Buying pulls ahead” show a year after my stay?", answer: "The calculator looks at least 30 years ahead, or longer if your stay is longer. It shows the first year buying comes out ahead, which can be after you plan to move, and the lead can switch back later. The two main numbers still show only the year you plan to stay." },
-      { question: "What does renting plus investing mean?", answer: "The renter invests the cash a buyer would spend up front. Then, in any month renting costs less than owning, the renter invests the difference too. It all grows at the investment return you choose." },
-
-      {
-        question: "Is it better to rent or buy a home?",
-        answer:
-          "It depends on home prices, rates, rent, how long you stay and investment returns. This calculator compares what a buyer would walk away with after selling to what a renter would have invested, using your numbers. Those numbers are guesses, not predictions.",
-      },
+      { question: "Is it better to rent or buy?", answer: "It depends mostly on how long you stay. Buying has big one-time costs at the start and when you sell, so a short stay usually favors renting. Change the number of years and see where it flips." },
+      { question: "Why does the renter invest?", answer: "To keep it fair. A buyer puts the down payment into a home, so the renter puts the same money into investments. In months when renting costs less, the renter invests the difference too." },
+      { question: "Why might it say buying gets ahead after I’ve moved?", answer: "It looks 30 years ahead to find the year buying would win. If that year comes after you plan to leave, renting is ahead for your stay." },
     ],
-    ogDescription: "Compare long-term renting and buying costs using your assumptions.",
+    ogDescription: "Which leaves you with more money.",
   },
 };
 
 export const calculatorList = calculatorSlugs.map((slug) => calculators[slug]);
-
-export type CalculatorFilter = "home" | "investing" | "retirement" | "budgeting" | "debt";
 
 export function getCalculator(slug: string) {
   if (isCalculatorSlug(slug)) return calculators[slug];

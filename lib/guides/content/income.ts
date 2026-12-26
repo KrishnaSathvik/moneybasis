@@ -1,139 +1,139 @@
 import type { GuideContent } from '../types';
 import { money as m } from '../numbers';
+
+const pay = { mode: 'salary', annualSalary: 75000, hourlyRate: 30, hoursPerWeek: 40, weeksPerYear: 52, filingStatus: 'single', taxYear: 2027, traditional401k: 0, healthInsurance: 0, otherPretax: 0 };
+const month = (savings: boolean) => ({ monthlyIncome: 5000, categories: [{ name: 'Housing', amount: 1500 }, { name: 'Everything else', amount: 2200 }, ...(savings ? [{ name: 'Savings', amount: 500 }] : [])] });
+
 export const incomeGuides: GuideContent[] = [
 {
-slug:'salary-vs-hourly',title:'Salary to Hourly: Gross Pay, Paid Weeks and Tax Estimates',seoTitle:'Salary to Hourly: Gross Pay and Tax Estimates',description:'Convert salary and hourly pay using clear hours and paid weeks, then see what a one-worker federal and FICA tax estimate can and can’t tell you.',summary:'Keep the gross-pay math separate from the yearly federal tax estimate.',intro:'Turning a salary into an hourly rate is easy once you know the hours and paid weeks. Estimating take-home pay is a separate job, with its own tax rules and limits.',takeaway:'Annual salary ÷ paid weeks ÷ hours per week gives a gross hourly rate. MoneyBasis’s net estimate subtracts modeled federal income tax, employee FICA and the qualifying deductions you enter. It is an estimate, not a payroll withholding calculation.',category:'Income & Budgeting',relatedCalculator:'salary-hourly',calculatorAssociations:['salary-hourly','budget'],reviewedAt:'2026-12-10',relatedGuides:['gross-vs-net-pay','monthly-budget','savings-rate-vs-cash-flow'],ogHeadline:'What does a salary mean per hour?',ogSubheadline:'Paid weeks, pay periods and a federal tax estimate.',fixtureIds:['salary-hourly','salary-2026','salary-deductions','salary-medicare'],
-sections:[
-{id:'gross-conversion',heading:'Set the hours and paid weeks first',body:`Gross pay is what you earn before anything is taken out. To turn a yearly salary into an hourly rate, divide it by hours per week times paid weeks per year. To turn an hourly rate into a yearly figure, multiply by the same two numbers.
+  slug: 'salary-vs-hourly',
+  title: 'Salary to Hourly: How to Convert Your Pay',
+  seoTitle: 'Salary to Hourly: How to Convert Your Pay',
+  description: 'Divide your salary by 2,080 to get your hourly pay, or multiply your hourly pay by 2,080 to get a salary. With examples and what you take home after tax in 2027.',
+  summary: 'Divide a salary by 2,080 hours, or multiply an hourly rate by it.',
+  intro: 'Comparing a salaried job with an hourly one is easier when both are in the same terms.',
+  answer: 'Divide your salary by 2,080 to get an hourly rate. That’s 40 hours a week for 52 weeks. So $75,000 a year is about $36 an hour. To go the other way, multiply your hourly pay by 2,080.',
+  category: 'Income & Budgeting', relatedCalculator: 'salary-hourly', otherCalculators: ['budget'], reviewedAt: '2026-12-26',
+  relatedGuides: ['gross-vs-net-pay', 'monthly-budget', '50-30-20-budget'],
+  ogHeadline: 'What is your salary per hour?', ogSubheadline: '$75,000 a year is about $36 an hour.', fixtureIds: ['salary-hourly', 'salary-2027'],
+  sections: [
+    { id: 'example', heading: 'Example: $30 an hour', body: `At $30 an hour, full time, you’d earn $62,400 a year before tax. Here’s what that looks like for each way of getting paid.
 
-The word “paid” matters. A regular schedule, unpaid time off and paid leave can each give a different yearly total. The calculator does not decide whether you qualify for overtime. Bonuses, changing schedules, benefits and unpaid work can make two jobs with the same hourly math very different offers.
+Every 2 weeks and twice a month sound the same, but they aren’t. Every 2 weeks means 26 paychecks a year. Twice a month means 24, so each one is a bit bigger.`, exhibit: 'pay-periods' },
+    { id: 'your-hours', heading: 'If you don’t work 40 hours or 52 weeks', body: `Use your own numbers. Multiply your hours a week by the weeks you get paid for.
 
-With a fixed salary, fewer paid weeks raises the hourly rate, because the same pay is spread over fewer hours. With a fixed hourly rate, fewer paid weeks lowers your yearly pay. Switching the mode changes which number stays fixed.`},
-{id:'example',heading:'Example: $30 an hour',body:`At $30 an hour, 40 hours a week and 52 paid weeks, yearly gross pay is $62,400. Divide by twelve for a $5,200 monthly average. Divide by twenty-six for $2,400 biweekly. Divide by fifty-two for $1,200 per paid week.
+Say you work 35 hours a week and take 2 weeks off without pay. That’s 35 × 50, or 1,750 hours. On a $75,000 salary, that works out to about $43 an hour.
 
-Biweekly means every two weeks, or twenty-six paychecks a year. Semimonthly means twice a month: twenty-four paychecks a year, or $2,600 here. The calculator’s biweekly result is not a semimonthly paycheck. The semimonthly row below is a separate comparison.
+Paid vacation counts as paid weeks. Unpaid time off doesn’t.` },
+    { id: 'take-home', heading: 'What you take home after tax', body: `In 2027, a single person earning $75,000 takes home about ${m('salary.netAnnual')} after federal income tax, Social Security and Medicare. That’s about $5,156 a month.
 
-A monthly average helps you compare yearly income with yearly costs, but it isn’t the cash you get each month. The weekly figure uses the paid weeks you enter. If that isn’t fifty-two, the weekly and monthly math won’t line up.`,exhibits:['pay-periods']},
-{id:'tax-layers',heading:'Wages, taxable income and tax are different',body:`Federal taxable income is your modeled wages, minus any qualifying pretax deductions you enter, minus the year’s standard deduction. It never drops below zero. The standard deduction is not cash taken from your paycheck. It just lowers the amount the tax brackets apply to.
+State tax would come out on top of that. Some states don’t have one.`, exhibit: 'salary', sources: ['irs2027', 'ssa'] },
+    { id: 'comparing-jobs', heading: 'Comparing two jobs', body: `The hourly number doesn’t tell you everything. Check these too.
 
-Your marginal tax rate is the rate on your next dollar of income. It does not apply to every dollar you earn. Your effective rate is your income tax divided by an income figure, such as gross wages. A rate that adds FICA is a different, combined rate, so check which taxes a rate counts.
+**Overtime.** Many hourly jobs pay extra after 40 hours. Many salaried jobs don’t.
 
-The gross-pay math above works for any tax year. The next example is tied to 2026.`},
-{id:'tax-2026',heading:'2026 example: one single worker earning $75,000',tone:'year-specific',body:`Say you earn $75,000 a year in regular wages. You file single and take the base standard deduction. You have no pretax deductions, credits or other income. The 2026 standard deduction is $16,100. That leaves ${m('salary.taxableIncome')} of federal taxable income.
+**Benefits.** Health insurance, paid time off and money your employer adds to a 401(k) can be worth thousands a year.
 
-The brackets work in slices: $12,400 taxed at 10%, the next $38,000 at 12%, and the last $8,500 at 22%. Federal income tax totals ${m('salary.federalTax')}. Your marginal rate is 22%. But your federal income tax is only about 10.23% of gross wages, not 22% of all of it.
-
-Employee Social Security tax is 6.2% of wages up to the 2026 wage base of $184,500. Employee Medicare is 1.45%, with no wage cap. Here Social Security is ${m('salary.socialSecurity')} and Medicare is ${m('salary.medicare')}. That leaves a modeled yearly net of ${m('salary.netAnnual')}. State and local taxes and other payroll deductions are left out.`,sources:['irs2026','ssa','cafeteria'],exhibits:['salary']},
-{id:'deductions-2026',heading:'2026 examples: deductions and extra Medicare',tone:'year-specific',body:`Now say the same $75,000 worker puts $10,000 into a traditional 401(k) and has $2,000 of qualifying health-benefit deductions. Both amounts lower federal wages, but only the health amount lowers FICA wages. Federal taxable income becomes ${m('deductions.taxableIncome')}. Federal tax is ${m('deductions.federalTax')}, Social Security is ${m('deductions.socialSecurity')}, and Medicare is ${m('deductions.medicare')}. After the $12,000 of deductions, modeled net is ${m('deductions.netAnnual')}.
-
-Traditional 401(k) contributions are generally still subject to Social Security and Medicare taxes. MoneyBasis assumes your health and other pretax amounts are qualifying cafeteria-plan benefits, left out of both federal and FICA wages. Not every deduction gets that treatment, so your actual plan matters. The calculator doesn’t check plan rules or contribution limits.
-
-Additional Medicare tax is 0.9% on wages above a threshold. The threshold is $200,000 for single and head-of-household filers and $250,000 for married filing jointly. A single worker with $300,000 of Medicare wages pays $4,350 of regular Medicare plus $900 extra, or $5,250 in total. Employers start withholding the extra tax once your wages pass $200,000, whatever your filing status. So withholding and the final tax bill can differ.`,sources:['retirementTax','cafeteria','medicare']},
-{id:'scope',heading:'What this estimate covers',body:`MoneyBasis models one worker’s yearly federal income tax on regular wages, plus employee FICA. It uses the base standard deduction for a supported tax year. Choosing married filing jointly does not add a spouse’s wages. It also doesn’t apply a second Social Security cap for a second worker.
-
-It is not W-4 withholding software or a full tax return. It leaves out state and local taxes, credits, itemized deductions, and extra deductions for age or blindness. It also leaves out self-employment tax and special deductions for tips or overtime.
-
-Withholding is the tax taken from your paychecks during the year. Your tax bill is the tax you actually owe under the rules. Your refund or balance due depends on the gap between them, and on facts outside this model. For a monthly budget, your real take-home deposits may be a better starting point than this yearly estimate divided by twelve.`},
-],exercise:'For the gross-pay example, choose hourly mode with $30, 40 hours and 52 paid weeks. For the tax example, choose salary mode with $75,000, single and 2026, with deductions at zero. Then add $10,000 of traditional 401(k) and $2,000 of qualifying health deductions. Look at each tax layer, not just the net pay at the top.',
+**Real hours.** A salaried job that takes 50 hours a week pays less per hour than it looks.` },
+  ],
+  tryIt: { ...pay, mode: 'hourly', annualSalary: 62400 },
 },
 {
-slug:'gross-vs-net-pay',title:'Gross Pay vs Net Pay: Taxes, Benefits and Deductions',seoTitle:'Gross Pay vs Net Pay: Taxes and Deductions',description:'Follow gross wages through taxable income, FICA, pretax benefits and a take-home estimate, with a dated 2026 example.',summary:'See why a tax deduction, a retirement contribution and take-home cash are three different things.',intro:'Gross pay is where your paycheck starts. Several things happen before cash reaches your bank account. Some deductions lower your taxable wages. Some move money into your own retirement account. Taxes are a separate step.',takeaway:'Net pay isn’t just gross pay minus one tax percentage. To understand it, keep federal taxable income, FICA wages, cash deductions and actual withholding apart.',category:'Income & Budgeting',relatedCalculator:'salary-hourly',calculatorAssociations:['salary-hourly','budget','retirement'],reviewedAt:'2026-12-10',relatedGuides:['salary-vs-hourly','monthly-budget','savings-rate-vs-cash-flow'],ogHeadline:'Follow gross pay to take-home cash',ogSubheadline:'Taxes, benefits and retirement deductions explained.',fixtureIds:['salary-deductions','salary-2026'],
-sections:[
-{id:'pay-layers',heading:'Several pay figures can all be right',body:`Gross wages are your pay before any employee deductions. Your federal income-tax wages can be lower, because some pretax amounts are left out. Your Social Security and Medicare wages can be different again, since they don’t leave out the same things. Federal taxable income is one more step down: federal wages minus the standard deduction.
+  slug: 'gross-vs-net-pay',
+  title: 'Gross Pay vs Net Pay',
+  seoTitle: 'Gross Pay vs Net Pay: Is Gross Before or After Taxes?',
+  description: 'Gross pay is before taxes. Net pay is what lands in your bank account. See what comes out of a $75,000 salary in 2027, with real numbers.',
+  summary: 'Gross is before taxes. Net is what you actually get.',
+  intro: 'You were offered one number and your bank account shows a smaller one. Here’s what happens in between.',
+  answer: 'Gross pay is what you earn before taxes. Net pay is what you take home after taxes and other deductions. When a job offer says $75,000, that’s gross.',
+  category: 'Income & Budgeting', relatedCalculator: 'salary-hourly', otherCalculators: ['budget'], reviewedAt: '2026-12-26',
+  relatedGuides: ['salary-vs-hourly', 'monthly-budget', '50-30-20-budget'],
+  ogHeadline: 'Gross pay is before taxes', ogSubheadline: 'Net pay is what lands in your bank account.', fixtureIds: ['salary-2027', 'salary-deductions'],
+  sections: [
+    { id: 'example', heading: 'Example: a $75,000 salary in 2027', body: `A single person with no other deductions keeps about ${m('salary.netAnnual')} of a $75,000 salary. State tax isn’t included.`, exhibit: 'salary', sources: ['irs2027', 'ssa', 'medicare'] },
+    { id: 'what-comes-out', heading: 'What comes out of your paycheck', body: `**Federal income tax.** It depends on how much you earn and whether you’re single or married. You don’t pay tax on all of it. In 2027 the first $16,600 is tax-free for a single person.
 
-Net pay is the cash left after taxes, withholding and deductions. MoneyBasis estimates a narrower yearly figure from federal income tax, employee FICA and the deductions you enter. It isn’t what a payroll system will deposit.
+**Social Security.** 6.2% of your pay, up to $192,300 in 2027.
 
-The standard deduction isn’t paid to anyone, and it isn’t taken out of your cash. It only changes how income tax is figured. A retirement contribution is different. It really does leave your spendable pay, even though the money is still yours.`},
-{id:'pretax',heading:'Pretax for one tax isn’t pretax for all',body:`Traditional 401(k) contributions usually lower your federal income-tax wages. But they are still subject to Social Security and Medicare. Roth contributions are taxed differently, so this model can’t treat them as traditional pretax money.
+**Medicare.** 1.45% of your pay. High earners pay a little more.
 
-Some cafeteria-plan benefits can be left out of taxable wages. The rules depend on the benefit and on whether you qualify. MoneyBasis treats the health and other pretax fields as qualifying, so it leaves them out of both federal and FICA wages. This doesn’t mean every health cost or payroll deduction is tax-free.
+**State and city tax.** Depends on where you live. Some states have none.
 
-The calculator doesn’t check your plan, enforce contribution limits or pick between benefit options. Its deduction fields answer one “what if” question: how does the estimate change if these amounts get this tax treatment?`,sources:['retirementTax','cafeteria']},
-{id:'example',heading:'2026 example: where $75,000 of gross pay goes',tone:'year-specific',body:`Say you are one worker filing single. You earn $75,000 a year in regular wages. You put $10,000 into a traditional 401(k) and have a $2,000 qualifying health deduction. Your federal wages are $63,000. Subtract the 2026 base standard deduction of $16,100, and federal taxable income is ${m('deductions.taxableIncome')}.
+**Things you signed up for.** Health insurance, a 401(k), parking or union dues.`, sources: ['irs2027', 'ssa', 'medicare'] },
+    { id: 'with-deductions', heading: 'What a 401(k) and health insurance change', body: `Now say the same person puts $10,000 in a 401(k) and pays $2,000 for health insurance through work.
 
-The 2026 tax brackets give ${m('deductions.federalTax')} of federal income tax. FICA wages are $73,000, because the 401(k) money still counts for FICA. Social Security is ${m('deductions.socialSecurity')} and regular Medicare is ${m('deductions.medicare')}. Additional Medicare doesn’t apply at this pay level.
+Their take-home pay drops by about $9,770, not by the full $12,000. That’s because the money comes out before income tax, so the tax bill is smaller. And the $10,000 is still theirs. It’s just in their retirement account.`, exhibit: 'gross', sources: ['retirementTax', 'cafeteria'] },
+    { id: 'which-to-use', heading: 'Which one should you use?', body: `Use gross pay when you compare job offers or fill in a loan application. That’s the number they ask for.
 
-Subtract the $12,000 of deductions and these taxes from $75,000. Estimated yearly net pay is ${m('deductions.netAnnual')}. Every piece in the table below adds back up to $75,000. State and local taxes, other payroll deductions and tax credits are not included.`,sources:['irs2026','ssa','medicare','cafeteria'],exhibits:['gross']},
-{id:'deduction-effect',heading:'A contribution isn’t the same as its tax saving',body:`In this example, the 401(k) contribution moves money into your retirement savings. It also lowers your income tax. But that tax cut isn’t an extra contribution, and it doesn’t make the contribution free. The money still leaves your paycheck.
+Use net pay when you make a budget. It’s the money you can actually spend.` },
+    { id: 'refunds', heading: 'Why you might get a refund', body: `Your employer guesses your tax for the year and takes it out a bit at a time. If they take too much, you get a refund after you file. If they take too little, you owe the difference.
 
-The health deduction pays for a benefit under the assumed plan rules. It doesn’t create spendable income.
-
-Comparing two net estimates can show the effect on your cash today, as long as nothing else changes. It won’t value your whole benefits package, employer contributions, future taxes or investment growth. Those need a bigger comparison.
-
-The same idea applies to a budget. If you use take-home pay as income, payroll deductions are already gone. Subtracting the 401(k) contribution again would count it twice. A broader savings rate can add it back in, as long as you pick a clear income figure to divide by.`},
-{id:'withholding',heading:'Your tax bill isn’t your withholding',body:`Employers withhold income tax based on payroll records and the choices on your W-4. Your actual tax bill depends on your full tax return: income, deductions, credits and filing status. The two amounts don’t have to match. MoneyBasis estimates the yearly bill on wages only, not W-4 withholding.
-
-Additional Medicare shows the gap. Your employer starts withholding it once your own wages pass a set amount. That trigger ignores the higher threshold for married couples filing jointly. So you might see the extra tax on a paycheck even if your final household bill is different. Your final bill can also differ because the model leaves out other income. The IRS source explains this.`,sources:['medicare']},
-{id:'budget-use',heading:'Use the same income basis in your budget',body:`For spending choices, take-home pay is the cash that actually arrives. Bonuses and changing payroll deductions can make a yearly average differ from a normal month. Lining up deposit dates with bill dates tells you things a yearly estimate can’t.
-
-MoneyBasis’s salary estimate covers one worker’s federal income tax and employee FICA on regular wages, with the base standard deduction. It leaves out state and local taxes, a spouse’s wages, credits, itemized deductions, age-related extras, self-employment tax and special tax rules. Your real take-home pay can differ for any of these reasons.
-
-The budget planner uses whatever monthly income you enter. It can’t tell which payroll deductions have already come out. So label your input clearly: actual take-home pay, estimated yearly net divided by twelve, or another measure. That keeps later comparisons fair.`},
-],exercise:'Set the Salary Calculator to $75,000, single, 2026, with a $10,000 traditional 401(k) contribution and a $2,000 qualifying health deduction. Check that deductions plus federal tax plus Social Security plus Medicare plus estimated net add up to gross pay. When you build a cash budget that has to match real bill dates, use your actual take-home deposits.',
+You can change how much comes out by giving your employer a new W-4 form.` },
+  ],
+  tryIt: pay,
 },
 {
-slug:'monthly-budget',title:'How to Build a Monthly Budget',seoTitle:'How to Build a Monthly Budget and Track Cash Flow',description:'Build a monthly cash-flow plan from take-home pay, regular bills, irregular costs and savings transfers, without mistaking leftover cash for savings.',summary:'Give income, spending, savings transfers and leftover cash their own jobs.',intro:'A monthly budget shows where your incoming cash is meant to go. It helps most by making your commitments visible, including the costs that don’t show up every month.',takeaway:'What’s left over each month is your income minus everything you entered as going out. If you entered a savings transfer, that money already has a job. Anything left over is extra cash with no job yet. It isn’t automatically savings.',category:'Income & Budgeting',relatedCalculator:'budget',calculatorAssociations:['budget','savings-goal','debt-snowball'],reviewedAt:'2026-12-10',relatedGuides:['50-30-20-budget','savings-rate-vs-cash-flow','how-much-to-save'],ogHeadline:'Where does this month’s money go?',ogSubheadline:'Bills, savings transfers and the cash left unassigned.',fixtureIds:['budget-0','budget-500'],
-sections:[
-{id:'income-basis',heading:'Start with the income you actually get',body:`Take-home pay works well for a cash budget, because payroll deductions are already gone. If you mix gross salary with bills paid from your bank account, you can seem to have more cash than really arrives. A yearly salary estimate divided by twelve is an average, not what arrives each month.
+  slug: 'monthly-budget',
+  title: 'How to Make a Monthly Budget',
+  seoTitle: 'How to Make a Monthly Budget in 4 Steps',
+  description: 'Make a monthly budget in four steps: write down your take-home pay, list your bills, spread out yearly costs, and give savings its own line.',
+  summary: 'Four steps to know where your money goes each month.',
+  intro: 'A budget is just a list of what comes in and what goes out. It takes about 20 minutes the first time.',
+  answer: 'Write down your monthly take-home pay. List every bill, including the ones that come once a year. Add savings as its own line. Subtract it all from your pay. If the answer is below zero, something has to change.',
+  category: 'Income & Budgeting', relatedCalculator: 'budget', otherCalculators: ['savings-goal'], reviewedAt: '2026-12-26',
+  relatedGuides: ['50-30-20-budget', 'savings-rate-vs-cash-flow', 'emergency-fund'],
+  ogHeadline: 'Where does your money go?', ogSubheadline: 'A monthly budget in four steps.', fixtureIds: ['budget-0', 'budget-500'],
+  sections: [
+    { id: 'steps', heading: 'The four steps', body: `**1. Write down your take-home pay.** Use what lands in your bank account, not your salary. If it changes from month to month, use a low month.
 
-If your income changes from month to month, one month may not tell the full story. Try three versions: a lower month, a typical month from your real records, and a higher month. None of them is certain. The calculator uses the numbers you enter; it doesn’t predict changing income.
+**2. List what you spend.** Start with rent, food, utilities, transportation, insurance and debt payments. Your bank statement will remind you of the rest.
 
-Timing matters too. The CFPB’s cash-flow tool tracks when money comes in and when it goes out. A month can look fine overall and still come up short before a bill is due, if your pay arrives later.`,sources:['budget']},
-{id:'outflows',heading:'List every bill, even the irregular ones',body:`Regular expenses include housing, food, transportation, utilities and insurance. Debt payments use up monthly cash too. Savings transfers also give your cash a job, even though moving money between your own accounts isn’t spending.
+**3. Spread out the big ones.** Car insurance, holidays and yearly fees still cost you money every month. Divide a $600 yearly bill by 12 and put $50 in your budget.
 
-A $600 yearly bill works out to $50 a month when spread over twelve months. Setting money aside each month for a known future cost is often called a sinking fund. But if the bill is due soon and you haven’t saved anything yet, one month’s set-aside won’t be enough.
+**4. Give savings its own line.** Treat it like a bill you pay yourself.`, sources: ['budget'] },
+    { id: 'example', heading: 'Example: $5,000 a month', body: `You take home $5,000. Housing is $1,500 and everything else comes to $2,200. That leaves $1,300.
 
-Count each thing once. If a credit-card purchase is already in its spending category, don’t count the later card payment as new spending too. Paying down an old balance is a different commitment. Likewise, a savings transfer isn’t also cash that’s still free to use.`},
-{id:'example',heading:'Example: give $500 of the leftover a job',body:`Start with $5,000 of monthly take-home pay. Enter $1,500 for housing and $2,200 for other expenses, for $3,700 in total. You have $1,300 left over each month. That’s $1,300 ÷ $5,000 = 26% of income left over.
+You decide to save $500 of it. Now $800 is left over. You can keep it as a cushion or give it a job too.`, exhibit: 'budget' },
+    { id: 'short', heading: 'If you come up short', body: `If more goes out than comes in, the gap is usually going on a credit card.
 
-Now add a $500 savings transfer as an outflow. Your outflows grow to $4,200, and what’s left over drops to $800. The share of income left over becomes 16%. Your planned savings transfer is 10% of take-home pay: $500 ÷ $5,000.
+Look for the biggest costs first. Cutting one large bill does more than giving up coffee. Then look at subscriptions and eating out, which are the quickest to change.` },
+    { id: 'timing', heading: 'Watch the dates too', body: `A month can add up fine and still go wrong if rent is due on the 1st and you’re paid on the 5th.
 
-These percentages measure different things. The first $1,300 was room left in your plan. It didn’t mean $1,300 had gone into savings. After the $500 transfer, you can still give the $800 a job, keep it as spending money, or let it cover costs missing from the plan.`,exhibits:['budget']},
-{id:'deficits-and-zero',heading:'When you come up short or have no income',body:`If your outflows are more than your income, you come up short. For example, $5,500 going out against $5,000 coming in leaves a $500 gap. The calculator shows this as “Short each month.” It doesn’t say whether the gap is covered by savings, new borrowing, late payments or a typing mistake.
-
-With zero income, the calculator can still work out the dollar amount. With $100 going out, the result is −$100. But you can’t divide by zero income. So MoneyBasis leaves the % of income left over blank instead of showing 0%. A 0% would wrongly suggest a real ratio.
-
-Savings can carry you through a month with little or no income. But drawing down savings is not the same as earning new income.`},
-{id:'transfers-and-timing',heading:'Monthly averages vs. the bill calendar',body:`A monthly average helps you compare ongoing costs with average income. A bill calendar shows which dates need cash. Insurance, tuition, repairs and holidays can come in lumps, even when the yearly average is easy to handle. A sinking-fund balance is money you’ve built up for those later costs.
-
-Transfers between your own accounts may show up as a withdrawal on one statement and a deposit on another. Counting both as income and spending makes your activity look bigger without changing where you stand. Treat the transfer as a job for your cash, not a purchase.
-
-Paying down debt principal works the same way. It is cash going out today, and it shrinks what you owe. A cash budget tracks the payment. A net-worth statement shows the smaller balance. Neither view replaces the other.`},
-{id:'reviewing',heading:'Use the result to ask good questions',body:`A category breakdown shows where your dollars are planned to go. It can’t decide what spending is right for you. The useful questions are concrete. Is a yearly bill missing? Has a payroll deduction been counted twice? Does the transfer you want fit? Will cash arrive before the next due date?
-
-The calculator doesn’t connect to your bank, check transactions or make transfers happen. Categories are just labels you can edit. Comparing your plan with your real records over time can show missing or mistimed amounts.
-
-A budget is also not a savings goal calculation. The goal tool works out how much to set aside to reach a target by a deadline. The budget tests whether that amount fits your cash flow. The two connect through a planned transfer, not by calling every leftover dollar “saved.”`},
-],exercise:'Enter $5,000 income, $1,500 housing and $2,200 other expenses. Check that $1,300 is left over each month. Add a $500 savings category and check that $800 is left over, which is 16% of income. Compare that with the separate 10% savings-transfer rate. Then add your irregular costs as monthly amounts.',
+If that happens to you, ask if you can move a due date. Many companies will do it if you ask.`, sources: ['budget'] },
+    { id: 'keep-it-going', heading: 'Check it once a month', body: `Compare what you planned with what you spent. The first month will be off, and that’s normal. Fix the numbers and go again.` },
+  ],
+  tryIt: month(true),
 },
 {
-slug:'savings-rate-vs-cash-flow',title:'Savings Rate vs Remaining Cash Flow',seoTitle:'Savings Rate vs Remaining Cash Flow',description:'See the difference between leftover cash and real savings transfers, then compare savings rates based on take-home pay, gross pay and employer contributions.',summary:'A percentage only means something when you know what’s divided by what.',intro:'Money left over after your bills isn’t proof that you saved it. A useful savings rate starts with a real or planned savings amount. It also says exactly which income it divides by.',takeaway:'The budget calculator’s percentage is the share of income left over: leftover cash divided by the income you entered. A savings-transfer rate uses only money you’ve set aside for savings. The two percentages can move in opposite directions.',category:'Income & Budgeting',relatedCalculator:'budget',calculatorAssociations:['budget','savings-goal','retirement'],reviewedAt:'2026-12-10',relatedGuides:['monthly-budget','gross-vs-net-pay','how-much-to-save'],ogHeadline:'Unassigned cash is not yet savings',ogSubheadline:'Match the dollars before you compare the percentages.',fixtureIds:['budget-0','budget-500'],
-sections:[
-{id:'define-the-measures',heading:'Name the dollars first',body:`Income is the money coming in over a set period, such as a month. Expenses and other outflows are the amounts you’ve given a job. Leftover cash is the difference. A savings transfer is one specific job: moving money to savings. It may have already happened, or it may still be a plan.
+  slug: 'savings-rate-vs-cash-flow',
+  title: 'Savings Rate: How to Work Out Yours',
+  seoTitle: 'Savings Rate: How to Calculate Yours (Leftover Money Doesn’t Count)',
+  description: 'Your savings rate is what you save divided by what you take home. See why leftover money doesn’t count until you move it, and how to add your 401(k).',
+  summary: 'What you save, divided by what you take home. Leftover money doesn’t count.',
+  intro: 'Money left at the end of the month feels like savings. Often it’s spent by the next one.',
+  answer: 'Divide what you save each month by your take-home pay. Saving $500 out of $5,000 is a 10% savings rate. Only count money you’ve really moved to savings, not what happens to be left over.',
+  category: 'Income & Budgeting', relatedCalculator: 'budget', otherCalculators: ['savings-goal', 'retirement'], reviewedAt: '2026-12-26',
+  relatedGuides: ['monthly-budget', '50-30-20-budget', 'how-much-to-save'],
+  ogHeadline: 'What’s your savings rate?', ogSubheadline: 'Leftover money doesn’t count until you move it.', fixtureIds: ['budget-0', 'budget-500'],
+  sections: [
+    { id: 'example', heading: 'Example: $5,000 a month', body: `You take home $5,000 and spend $3,700. You have $1,300 left over.
 
-The MoneyBasis budget calculator subtracts every category you enter from income. That includes a category named Savings. It shows the result as “Left over each month.” Then it divides that amount by income to get the % of income left over. It doesn’t assume the leftover money was deposited, invested or still there at the end of the month.
+If you leave it in your checking account, you haven’t saved anything yet. If you move $500 to savings, your savings rate is 10%. The $800 still in checking is yours to spend, or to save if you choose to.`, figures: [
+      { label: 'Saved', value: '$500' }, { label: 'Take-home pay', value: '$5,000' }, { label: 'Savings rate', value: '10%' },
+    ], sources: ['budget'] },
+    { id: 'with-401k', heading: 'How to count your 401(k)', body: `Your 401(k) comes out before you’re paid, so it isn’t in your take-home pay. To include it, use your pay before tax instead.
 
-A budget plan also isn’t the same as checking your accounts. A plan shows what you expect to happen. Checking your accounts shows what did happen. Label each transfer as planned or done. Otherwise a budget entry can seem to grow your balance when it hasn’t.`,sources:['budget']},
-{id:'example',heading:'Same $5,000, different stories',body:`Say you have $5,000 of take-home pay and $3,700 of expenses, with no savings transfer entered. You have $1,300 left over, or 26% of income. If you didn’t actually save anything that month, your savings-transfer rate is zero. The leftover amount alone doesn’t prove otherwise.
+Say you earn $8,000 a month before tax. You put $400 in your 401(k) and move $500 to savings. That’s $900 out of $8,000, or about 11%.
 
-Now add a planned $500 savings transfer. Outflows rise to $4,200, and $800 is left over. That’s 16% of take-home pay. Your planned savings-transfer rate is 10%. The share left over went down, but you aren’t saving less. Some of the cash that had no job now has one.
+Either way is fine. Just use the same one each time, so you can see if you’re doing better.`, sources: ['retirementTax'] },
+    { id: 'what-counts', heading: 'What counts as saving', body: `Some things look like saving and some don’t.`, compare: [
+      { title: 'Counts', points: ['Money moved to a savings account', '401(k) and IRA deposits', 'Extra payments on debt, if you like'] },
+      { title: 'Doesn’t count', points: ['Money still in your checking account', 'Moving old savings to a new account', 'Your investments going up'] },
+    ] },
+    { id: 'good-rate', heading: 'What’s a good savings rate?', body: `The 50/30/20 rule suggests 20% of take-home pay. That’s a goal, not a pass mark. If you’re at 3% today, getting to 5% is real progress.
 
-What if you later move the $800 to savings too, and keep it there? Then total transfers are $1,300. That’s a 26% transfer rate on take-home pay. But it’s a separate step you take or plan. The first budget result didn’t tell you it would happen.`,exhibits:['budget']},
-{id:'denominators',heading:'Gross pay vs. take-home pay',body:`Dividing $500 by $5,000 compares savings transfers with take-home cash. It leaves out retirement contributions taken from your paycheck before that cash arrived. A broader measure can include them, but it needs an income figure that matches.
-
-Here’s a separate example. Say you earn $8,000 a month before taxes. You put $400 into a retirement plan through payroll and save $500 from take-home pay. Your employer adds $200. Your own saving is $900, which is 11.25% of gross pay. Now count the employer’s money in both savings and pay. You get $1,100 ÷ $8,200, or about 13.41%.
-
-These are chosen definitions, not a universal rule. Dividing the $1,100 by $8,000 instead would answer a different question. To compare people or months fairly, treat pay, transfers and the income you divide by the same way each time.`,exhibits:['savings-rate'],sources:['retirementTax']},
-{id:'transfers-versus-growth',heading:'Leave investment growth out',body:`An account balance can grow from deposits, market gains, interest or transfers from another account. Looking only at the ending balance mixes these together. A savings-transfer measure counts only the money you put in. It doesn’t count a market gain as saving from this month’s income.
-
-Moving money you already had from one account to another isn’t new saving. A sinking-fund transfer for a future yearly bill is good cash planning. But once you spend it on that bill, less stays saved over the longer run. If you count deposits but ignore withdrawals, you can overstate what you’ve really kept.
-
-Paying down debt principal also helps, because you owe less. Some broader measures count it. The transfer rate used here doesn’t quietly include it. Either choice can be useful, as long as the definition stays clear.`},
-{id:'zero-and-deficit',heading:'When the percentage is negative or blank',body:`A negative result means more money went out than came in. The calculator labels it “Short each month.” You might still move money to savings that month while drawing down another account or borrowing. A positive transfer rate on its own would hide that bigger gap.
-
-With zero income, you can’t divide by income. MoneyBasis still shows the dollar amount, but it won’t make up a 0% share of income left over. A savings rate with zero income needs to stay blank too.
-
-Employer contributions, payroll contributions, transfers from take-home pay and leftover cash each need their own label. None of these numbers is a universal target or a verdict on your household. Their job is to make your money’s movements clear. That helps you connect a budget, a specific savings goal and a retirement contribution plan.`},
-],exercise:'Use the $5,000 budget example and add or remove the $500 savings transfer. Watch the amount left over each month change. Then work out the transfer rate separately, dividing by the same take-home pay. If you add payroll or employer retirement contributions to a broader measure, write down what you’re dividing and what you’re dividing by before you compare percentages.',
+The easiest time to raise it is when your pay goes up. Move part of the raise to savings before you get used to spending it.` },
+  ],
+  tryIt: month(true),
 },
 ];

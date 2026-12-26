@@ -43,7 +43,7 @@ export function SavingsGoalCalculator() {
   const targetDate = today && Number.isFinite(years) ? addCalendarMonths(today, result ? Math.round(years * 12) : 0) : null;
   const whatIfPayment = Math.max(1000, Math.ceil(((result?.monthlyRequired ?? 0) + 100) / 100) * 100);
   const whatIfMonths = result ? monthsToGoal({ goalAmount, alreadySaved, years, annualReturnPercent }, whatIfPayment) : Infinity;
-  const returnMessage = percentFieldMessage(annualReturnPercent, 15, "Expected return");
+  const returnMessage = percentFieldMessage(annualReturnPercent, 15, "This");
 
   useSharedInputs({ goalName, goalAmount, alreadySaved, years, annualReturnPercent }, (shared) => { setGoalName(shared.goalName); setGoalAmount(shared.goalAmount); setAlreadySaved(shared.alreadySaved); setYears(shared.years); setAnnualReturnPercent(shared.annualReturnPercent); });
 
@@ -55,11 +55,11 @@ export function SavingsGoalCalculator() {
       share={<ShareBar slug="savings-goal" payload={{ goalName, goalAmount, alreadySaved, years, annualReturnPercent }} />}
       title="Savings Goal Calculator"
       description={calculators["savings-goal"].subtitle}
-      formTitle="Goal details"
+      formTitle="Your goal"
       inputs={
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Goal name</span>
+            <span className="mb-1.5 block text-sm font-medium">What it’s for</span>
             <input
               value={goalName}
               onChange={(event) => setGoalName(event.target.value)}
@@ -68,10 +68,10 @@ export function SavingsGoalCalculator() {
           </label>
           <NumberField id="goal" label="Goal amount" prefix="$" value={goalAmount} onChange={setGoalAmount} />
           <NumberField id="saved" label="Already saved" prefix="$" value={alreadySaved} onChange={setAlreadySaved} />
-          <NumberField id="years" label="Years to target" value={years} onChange={setYears} hint={targetDate ? `Target date around ${formatMonthYear(targetDate)}` : undefined} />
+          <NumberField id="years" label="Years until you need it" value={years} onChange={setYears} hint={targetDate ? `Around ${formatMonthYear(targetDate, "long")}` : undefined} />
           <NumberField
             id="return"
-            label="Expected return"
+            label="Yearly return"
             suffix="%"
             step="0.5"
             value={annualReturnPercent}
@@ -93,19 +93,19 @@ export function SavingsGoalCalculator() {
       }
       results={
         !result ? (
-          <EmptyResults slug="savings-goal" labels={["Monthly savings needed", "Target amount", "Investment growth"]} />
+          <EmptyResults slug="savings-goal" />
         ) : (
           <>
             <HeroResult
               label="Save each month"
-              value={result.alreadyThere && result.noMoreDepositsRequired ? "Achieved today" : result.noMoreDepositsRequired ? "No deposits needed" : formatMoney(result.monthlyRequired)}
+              value={result.alreadyThere && result.noMoreDepositsRequired ? "You’re there" : result.noMoreDepositsRequired ? "Nothing more" : formatMoney(result.monthlyRequired)}
               unit={result.noMoreDepositsRequired ? undefined : "/ month"}
-              note={`${goalName}. ${result.alreadyThere ? "Your current balance meets the goal today." : result.noMoreDepositsRequired ? "Projected growth reaches the future goal; it has not been achieved today." : "Assumes you save at the end of each month."}${result.alreadyThere && !result.noMoreDepositsRequired ? " Deposits are still needed to offset the assumed losses before the target date." : ""}`}
+              note={`${goalName ? `For: ${goalName}. ` : ""}${result.alreadyThere && !result.noMoreDepositsRequired ? "You have enough today, but it would shrink at this return." : result.alreadyThere ? "You already have enough." : result.noMoreDepositsRequired ? "What you’ve saved should grow enough on its own." : ""}`}
               tone="positive"
               stats={[
-                ...(!result.noMoreDepositsRequired ? [{ label: "Total you’ll deposit", value: formatMoney(result.monthlyRequired * Math.round(years * 12)) }] : []),
-                { label: "Estimated growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
-                { label: "Target date", value: formatMonthYear(targetDate) },
+                ...(!result.noMoreDepositsRequired ? [{ label: "Total you’ll add", value: formatMoney(result.monthlyRequired * Math.round(years * 12)) }] : []),
+                { label: "Interest and growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
+                { label: "Done by", value: formatMonthYear(targetDate) },
               ]}
             />
             <ProgressBar
@@ -121,20 +121,19 @@ export function SavingsGoalCalculator() {
         result ? (
           <>
             <ResultDetailSection
-              title="Savings timeline"
-              description="Deposits, modeled growth, and progress toward the goal, including the selected target date."
+              title="Year by year"
             >
               <ResultDataTable
-                caption="Savings timeline"
+                caption="Year by year"
                 columns={[
-                  { key: "period", label: "Period" },
-                  { key: "deposits", label: "Deposits" },
+                  { key: "period", label: "When" },
+                  { key: "deposits", label: "You added" },
                   { key: "growth", label: "Growth", tone: "growth" },
-                  { key: "balance", label: "Balance" },
-                  { key: "progress", label: "Goal progress" },
+                  { key: "balance", label: "Total" },
+                  { key: "progress", label: "Of your goal" },
                 ]}
                 previewCount={5}
-                expandLabel="View full timeline"
+                expandLabel="Show every year"
                 rows={result.series.filter((point, index) => index === 0 || index === result.series.length - 1 || Math.round(point.year * 12) % 12 === 0).map((point) => {
                   const months = Math.round(point.year * 12);
                   const deposited = result.monthlyRequired * months;
@@ -143,7 +142,7 @@ export function SavingsGoalCalculator() {
                   return {
                     key: `Month ${months}`,
                     cells: {
-                      period: months === 0 ? "Today" : months === Math.round(years * 12) ? `Goal date · Month ${months}` : `Month ${months}`,
+                      period: months === 0 ? "Today" : months % 12 === 0 ? `Year ${months / 12}` : `Month ${months}`,
                       deposits: moneyCell(deposited, false),
                       growth: moneyCell(growth, false),
                       balance: moneyCell(point.value, false),
@@ -155,9 +154,8 @@ export function SavingsGoalCalculator() {
             </ResultDetailSection>
             {Number.isFinite(whatIfMonths) && whatIfPayment > result.monthlyRequired ? (
               <div className="rounded-xl border border-border bg-surface px-4 py-3 text-sm">
-                <p className="font-semibold">What if</p>
-                <p className="mt-2 text-muted">
-                  If you save {formatMoney(whatIfPayment)}/month → reach the goal {formatDurationLong(Math.max(0, years * 12 - whatIfMonths))} sooner.
+                <p className="text-muted">
+                  Save {formatMoney(whatIfPayment)} a month instead and you’ll get there {formatDurationLong(Math.max(0, years * 12 - whatIfMonths))} sooner.
                 </p>
               </div>
             ) : null}

@@ -1,12 +1,12 @@
 import { PageHero } from "@/components/layout/page-hero";
 import { InformationIllustration } from "@/components/brand/information-illustration";
 import type { Metadata } from "next";
-import { GuideCard, guideCategory } from "@/components/brand/guide-card";
+import { GuideCard } from "@/components/brand/guide-card";
 import { guideList, guideCategories } from "@/lib/guides/catalog";
 export const metadata: Metadata = {
-  title: "Personal Finance Guides — Mortgages, Saving, Debt & Taxes",
+  title: "Money Guides — Mortgages, Saving, Debt and Pay",
   description:
-    "Understand the numbers behind mortgages, investing, income, and debt with worked examples and free calculators.",
+    "Short, plain answers about mortgages, saving, retirement, your paycheck and debt. Each one has an example and a free calculator.",
   alternates: { canonical: "/guides" },
 };
 const topicLabels: Record<(typeof guideCategories)[number], string> = {
@@ -20,10 +20,10 @@ const topicLabels: Record<(typeof guideCategories)[number], string> = {
 const topicId = (category: string) => category.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-");
 
 export default function GuidesPage() {
-  const groups = guideCategories.map((cat) => ({ cat, guides: guideList.filter((g) => guideCategory(g) === cat) }));
+  const groups = guideCategories.map((cat) => ({ cat, guides: guideList.filter((guide) => guide.category === cat) }));
   return (
     <div className="site-container pb-16">
-      <PageHero eyebrow="Guides" title="Learn the numbers behind the decision." description="Plain-language explanations, worked examples, and tools to try with your own numbers." illustration={<InformationIllustration topic="guides" />} />
+      <PageHero eyebrow="Guides" title="Short answers to money questions." description="Each guide starts with the answer, then shows an example you can try with your own numbers." illustration={<InformationIllustration topic="guides" />} />
       <nav aria-label="Guide topics" className="mt-2">
         <ul className="flex flex-wrap gap-2">
           {groups.map(({ cat, guides }) => (

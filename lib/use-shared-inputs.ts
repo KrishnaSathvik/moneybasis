@@ -1,18 +1,19 @@
 "use client";
 import { useEffect, useEffectEvent } from "react";
 import { modelForSlug, validatePayload } from "@/lib/validation/index";
+import { supportedTaxYears } from "@/data/tax";
 import { decodeSharePayload } from "@/lib/persistence";
 
 const choices: Record<string, readonly unknown[]> = {
   method: ["snowball", "avalanche"],
   compoundingFrequency: ["annually", "semiannually", "quarterly", "monthly", "daily"],
-  mode: ["annual", "hourly", "salary"],
+  mode: ["annual", "hourly", "salary", "minimum", "fixed"],
   filingStatus: ["single", "mfj", "hoh"],
-  taxYear: [2025, 2026],
+  taxYear: supportedTaxYears,
 };
 
 /** Fields added after share links were first issued; older links may omit them. */
-const optionalSharedKeys = new Set(["sellingCostPercent"]);
+const optionalSharedKeys = new Set(["sellingCostPercent", "monthlyOtherIncome"]);
 
 export function matchesSharedInput(value: unknown, example: unknown, key: string = ""): boolean {
   if (choices[key] && !choices[key].includes(value)) return false;
@@ -37,7 +38,7 @@ export function useSharedInputs<T extends object>(example: T, apply: (value: T) 
     const slug = window.location.pathname.split("/").filter(Boolean).at(-1) ?? "";
     const model = modelForSlug[slug];
     if (model && matchesSharedInput(value, example, "") && validatePayload(model, value).valid) apply(value as T);
-    else window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "The shared inputs are invalid or unsupported. Default inputs were kept." }));
+    else window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "This link’s numbers couldn’t be used, so you’re seeing our example numbers." }));
   });
   useEffect(() => { restore(); }, []);
 }

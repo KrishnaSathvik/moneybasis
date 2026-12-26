@@ -96,11 +96,11 @@ export function calculateSalary(input: SalaryInput): SalaryResult {
   const effectiveRate = annualSalary > 0 ? (totalTax / annualSalary) * 100 : 0;
 
   const periods: PayPeriodRow[] = [
-    { id: "annual", period: "Annual", gross: annualSalary, tax: totalTax, net: netAnnual, isHourly: false },
-    { id: "monthly", period: "Monthly", gross: annualSalary / 12, tax: totalTax / 12, net: netAnnual / 12, isHourly: false },
-    { id: "biweekly", period: "Biweekly", gross: annualSalary / (input.weeksPerYear / 2), tax: totalTax / (input.weeksPerYear / 2), net: netAnnual / (input.weeksPerYear / 2), isHourly: false },
-    { id: "weekly", period: "Weekly", gross: annualSalary / input.weeksPerYear, tax: totalTax / input.weeksPerYear, net: netAnnual / input.weeksPerYear, isHourly: false },
-    { id: "hourly", period: "Hourly", gross: hourlyRate, tax: totalHours > 0 ? totalTax / totalHours : 0, net: netHourly, isHourly: true },
+    { id: "annual", period: "A year", gross: annualSalary, tax: totalTax, net: netAnnual, isHourly: false },
+    { id: "monthly", period: "A month", gross: annualSalary / 12, tax: totalTax / 12, net: netAnnual / 12, isHourly: false },
+    { id: "biweekly", period: "Every 2 weeks", gross: annualSalary / (input.weeksPerYear / 2), tax: totalTax / (input.weeksPerYear / 2), net: netAnnual / (input.weeksPerYear / 2), isHourly: false },
+    { id: "weekly", period: "A week", gross: annualSalary / input.weeksPerYear, tax: totalTax / input.weeksPerYear, net: netAnnual / input.weeksPerYear, isHourly: false },
+    { id: "hourly", period: "An hour", gross: hourlyRate, tax: totalHours > 0 ? totalTax / totalHours : 0, net: netHourly, isHourly: true },
   ];
 
   return {
@@ -111,7 +111,7 @@ export function calculateSalary(input: SalaryInput): SalaryResult {
     taxableIncome,
     federalTax,
     stateTax,
-    stateName: "State/local taxes excluded",
+    stateName: "Not included",
     socialSecurity,
     medicare,
     additionalMedicare,

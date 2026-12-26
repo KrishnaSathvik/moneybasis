@@ -1,6 +1,7 @@
 import {
   ChartNoAxesCombined,
   CircleDollarSign,
+  CreditCard,
   House,
   Landmark,
   Palmtree as PalmTree,
@@ -18,6 +19,7 @@ export const calculatorIcons: Record<CalculatorSlug, LucideIcon> = {
   "compound-interest": TrendingUp,
   "salary-hourly": WalletCards,
   "loan-payoff": Landmark,
+  "credit-card-payoff": CreditCard,
   "net-worth": ChartNoAxesCombined,
   budget: PieChart,
   retirement: PalmTree,

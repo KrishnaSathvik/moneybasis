@@ -278,7 +278,8 @@
           "hourlyRate": 30,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -297,7 +298,8 @@
           "annualSalary": 28499.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -315,7 +317,8 @@
           "annualSalary": 28500,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -333,7 +336,8 @@
           "annualSalary": 28500.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -351,7 +355,8 @@
           "annualSalary": 66499.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -369,7 +374,8 @@
           "annualSalary": 66500,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -387,7 +393,8 @@
           "annualSalary": 66500.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -405,7 +412,8 @@
           "annualSalary": 121799.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -423,7 +431,8 @@
           "annualSalary": 121800,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -441,7 +450,8 @@
           "annualSalary": 121800.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -459,7 +469,8 @@
           "annualSalary": 217874.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -477,7 +488,8 @@
           "annualSalary": 217875,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -495,7 +507,8 @@
           "annualSalary": 217875.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -513,7 +526,8 @@
           "annualSalary": 272324.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -531,7 +545,8 @@
           "annualSalary": 272325,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -549,7 +564,8 @@
           "annualSalary": 272325.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -567,7 +583,8 @@
           "annualSalary": 656699.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -585,7 +602,8 @@
           "annualSalary": 656700,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -603,7 +621,8 @@
           "annualSalary": 656700.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "single"
+          "filingStatus": "single",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -621,7 +640,8 @@
           "annualSalary": 56999.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -639,7 +659,8 @@
           "annualSalary": 57000,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -657,7 +678,8 @@
           "annualSalary": 57000.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -675,7 +697,8 @@
           "annualSalary": 132999.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -693,7 +716,8 @@
           "annualSalary": 133000,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -711,7 +735,8 @@
           "annualSalary": 133000.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -729,7 +754,8 @@
           "annualSalary": 243599.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -747,7 +773,8 @@
           "annualSalary": 243600,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -765,7 +792,8 @@
           "annualSalary": 243600.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -783,7 +811,8 @@
           "annualSalary": 435749.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -801,7 +830,8 @@
           "annualSalary": 435750,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -819,7 +849,8 @@
           "annualSalary": 435750.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -837,7 +868,8 @@
           "annualSalary": 544649.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -855,7 +887,8 @@
           "annualSalary": 544650,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -873,7 +906,8 @@
           "annualSalary": 544650.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -891,7 +925,8 @@
           "annualSalary": 800899.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -909,7 +944,8 @@
           "annualSalary": 800900,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -927,7 +963,8 @@
           "annualSalary": 800900.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "mfj"
+          "filingStatus": "mfj",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -945,7 +982,8 @@
           "annualSalary": 41849.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -963,7 +1001,8 @@
           "annualSalary": 41850,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -981,7 +1020,8 @@
           "annualSalary": 41850.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -999,7 +1039,8 @@
           "annualSalary": 91599.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1017,7 +1058,8 @@
           "annualSalary": 91600,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1035,7 +1077,8 @@
           "annualSalary": 91600.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1053,7 +1096,8 @@
           "annualSalary": 129849.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1071,7 +1115,8 @@
           "annualSalary": 129850,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1089,7 +1134,8 @@
           "annualSalary": 129850.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1107,7 +1153,8 @@
           "annualSalary": 225899.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1125,7 +1172,8 @@
           "annualSalary": 225900,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1143,7 +1191,8 @@
           "annualSalary": 225900.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1161,7 +1210,8 @@
           "annualSalary": 280349.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1179,7 +1229,8 @@
           "annualSalary": 280350,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1197,7 +1248,8 @@
           "annualSalary": 280350.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1215,7 +1267,8 @@
           "annualSalary": 664749.99,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1233,7 +1286,8 @@
           "annualSalary": 664750,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {
@@ -1251,7 +1305,8 @@
           "annualSalary": 664750.01,
           "hoursPerWeek": 40,
           "weeksPerYear": 52,
-          "filingStatus": "hoh"
+          "filingStatus": "hoh",
+          "taxYear": 2026
         }
       ],
       "expected": {

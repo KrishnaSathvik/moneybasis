@@ -1,10 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { calculators } from '../../lib/calculators/catalog';
-const slugs = ['mortgage', 'compound-interest', 'salary-hourly', 'loan-payoff', 'net-worth', 'budget', 'retirement', 'savings-goal', 'debt-snowball', 'rent-vs-buy'] as const;
+const slugs = ['mortgage', 'compound-interest', 'salary-hourly', 'loan-payoff', 'credit-card-payoff', 'net-worth', 'budget', 'retirement', 'savings-goal', 'debt-snowball', 'rent-vs-buy'] as const;
 async function calculate(page: Page) {
   await expect(page.locator('.calculator-summary')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Check your inputs');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).not.toContainText('Check your numbers');
 }
 for (const slug of slugs) test(`${slug} calculates without browser errors`, async ({ page }) => {
   const errors: string[] = [];
@@ -38,7 +38,7 @@ for (const slug of slugs) test(`${slug} calculates without browser errors`, asyn
       expect(chart!.width).toBeGreaterThan(slug === 'budget' ? 280 : 700);
       if (slug === 'rent-vs-buy') {
         await expect(page.locator('.chart-chips')).toContainText('Your stay');
-        await expect(page.locator('.chart-chips')).toContainText('Buying pulls ahead');
+        await expect(page.locator('.chart-chips')).toContainText('Buying gets ahead');
       }
     }
     if (width === 1024) {
@@ -56,11 +56,11 @@ for (const slug of slugs) test(`${slug} calculates without browser errors`, asyn
 test('budget and net-worth editors stay readable on a 320px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/calculators/budget');
-  const housing = page.getByRole('textbox', { name: 'Category name' }).first();
+  const housing = page.getByRole('textbox', { name: 'Expense name' }).first();
   await expect(housing).toHaveValue('Housing');
   expect(await housing.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.goto('/calculators/net-worth');
-  const accountType = page.getByLabel('Account type').first();
+  const accountType = page.getByLabel('Type', { exact: true }).first();
   expect(await accountType.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
@@ -72,30 +72,30 @@ test('tablet chrome uses the full nav and keeps calculator rows intact', async (
   await expect(page.locator('header').getByRole('link', { name: 'Calculators', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.goto('/how-it-works');
-  const nav = page.getByRole('navigation', { name: 'Calculator explanations' });
+  const nav = page.getByRole('navigation', { name: 'Calculators' });
   await expect(nav.getByRole('button', { name: 'Retirement', exact: true })).toBeVisible();
   expect(await nav.getByRole('button').evaluateAll((nodes) => nodes.every((node) => node.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
 });
 test('invalid typed inputs suppress stale results and recover', async ({ page }) => {
   await page.goto('/calculators/debt-snowball');
   await calculate(page);
-  const budget = page.getByRole('textbox', { name: 'Total amount available each month' });
+  const budget = page.getByRole('textbox', { name: 'What you can pay each month' });
   for (const invalid of ['0', '-1', '', 'abc100']) {
     await budget.fill(invalid);
     await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Check your inputs');
+    await expect(page.getByRole('region', { name: 'Calculator', exact: true })).toContainText('Check your numbers');
   }
   await budget.fill('800');
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Debt free in');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).toContainText('Debt free in');
 });
 test('invalid shared URL keeps defaults and explains rejection', async ({ page }) => {
   const payload = { goalName: 'House down payment', goalAmount: -100, alreadySaved: 0, years: 1.5, annualReturnPercent: 0 };
   const share = Buffer.from(JSON.stringify(payload)).toString('base64url');
   await page.goto(`/calculators/savings-goal?share=${share}`);
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('shared inputs are invalid');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('numbers couldn’t be used');
   await calculate(page);
-  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('NaN');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).not.toContainText('NaN');
 });
 test('fractional shared goal preserves month-end dates and growth-funded state', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 0, 31, 12));
@@ -103,38 +103,37 @@ test('fractional shared goal preserves month-end dates and growth-funded state',
   await page.goto(`/calculators/savings-goal?share=${share}`);
   await expect(page.getByRole('textbox', { name: 'Goal name' })).toHaveValue('Future target');
   await calculate(page);
-  const results = page.getByRole('region', { name: 'Calculation results' });
-  await expect(results).toContainText('No deposits needed');
+  const results = page.getByRole('region', { name: 'Calculator', exact: true });
+  await expect(results).toContainText('You’re there');
   await expect(results).toContainText('Jul 2027');
-  await expect(results).toContainText('it has not been achieved today');
 });
 test('corrupt saved record falls back, valid save survives reload', async ({ page }) => {
   await page.goto('/calculators/budget');
   await page.evaluate(() => localStorage.setItem('moneybasis:budget', '{broken'));
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('5,000');
-  await page.getByRole('textbox', { name: 'Take-home income' }).fill('6000');
+  await expect(page.getByRole('textbox', { name: 'Monthly take-home pay' })).toHaveValue('5,000');
+  await page.getByRole('textbox', { name: 'Monthly take-home pay' }).fill('6000');
   await calculate(page);
   await page.getByRole('button', { name: 'Save on this device', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved on this device' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('6,000');
-  await page.getByRole('textbox', { name: 'Take-home income' }).fill('6500');
+  await expect(page.getByRole('textbox', { name: 'Monthly take-home pay' })).toHaveValue('6,000');
+  await page.getByRole('textbox', { name: 'Monthly take-home pay' }).fill('6500');
   await expect(page.getByRole('button', { name: 'Save changes on this device', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save changes on this device', exact: true }).click();
   await page.getByRole('button', { name: 'Forget', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('6,500');
+  await expect(page.getByRole('textbox', { name: 'Monthly take-home pay' })).toHaveValue('6,500');
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('5,000');
+  await expect(page.getByRole('textbox', { name: 'Monthly take-home pay' })).toHaveValue('5,000');
 });
 test('retirement inflation changes spending basis and target comparison', async ({ page }) => {
   await page.goto('/calculators/retirement');
   await calculate(page);
-  const results = page.getByRole('region', { name: 'Calculation results' });
-  await expect(results).toContainText('Your spending at 65');
-  await expect(results).toContainText('$9,493/mo');
-  await page.getByRole('button', { name: 'Show advanced options' }).click();
-  await page.getByRole('textbox', { name: 'Inflation', exact: true }).fill('3');
+  const results = page.getByRole('region', { name: 'Calculator', exact: true });
+  await expect(results).toContainText('You’d need from savings');
+  await expect(results).toContainText('$9,493');
+  await page.getByRole('button', { name: 'More options' }).click();
+  await page.getByRole('textbox', { name: 'Yearly inflation', exact: true }).fill('3');
   await expect(results).toContainText('$11,255');
 });
 test('mortgage CSV uses the same monthly ledger as its headline and table', async ({ page }) => {
@@ -144,20 +143,20 @@ test('mortgage CSV uses the same monthly ledger as its headline and table', asyn
   await calculate(page);
   await page.getByRole('button', { name: 'Monthly', exact: true }).click();
   const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download full CSV' }).click();
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
   const download = await downloadEvent;
   const csv = await readFile((await download.path())!, 'utf8');
   const rows = csv.trim().split('\n');
   expect(rows).toHaveLength(13);
   expect(rows[1]).toBe('"1","100.00","100.00","0.00","1100.00"');
   expect(rows[12]).toBe('"12","100.00","100.00","0.00","0.00"');
-  await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('$100');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).toContainText('$100');
 });
 test('results show immediately and "See results" jumps to them on small screens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/calculators/mortgage');
-  await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Estimated monthly payment');
+  await expect(page.getByRole('region', { name: 'Calculator', exact: true })).toContainText('Your monthly payment');
   const seeResults = page.getByRole('button', { name: 'See results' });
   await seeResults.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);

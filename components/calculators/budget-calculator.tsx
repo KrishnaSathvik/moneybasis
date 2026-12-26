@@ -41,11 +41,10 @@ export function BudgetCalculator() {
       share={<div className="flex flex-wrap items-center gap-2"><DeviceSaveButton saved={saved} dirty={dirty} onSave={save} onClear={clear} /><ShareBar slug="budget" payload={{ monthlyIncome, categories }} /></div>}
       title="Monthly Budget Planner"
       description={calculators.budget.subtitle}
-      formTitle="Monthly income"
-      formNote="Enter your total monthly income (after taxes)."
+      formTitle="Your month"
       inputs={
         <div className="space-y-4">
-          <NumberField id="income" label="Take-home income" prefix="$" value={monthlyIncome} onChange={(next) => update({ ...value, monthlyIncome: next })} />
+          <NumberField id="income" label="Monthly take-home pay" prefix="$" value={monthlyIncome} onChange={(next) => update({ ...value, monthlyIncome: next })} />
           <p className="text-sm font-medium">Monthly expenses</p>
           <div className="space-y-2">
             {categories.map((category, index) => (
@@ -58,7 +57,8 @@ export function BudgetCalculator() {
                     update({ ...value, categories: next });
                   }}
                   className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-                  aria-label="Category name"
+                  aria-label="Expense name"
+                  placeholder="Name"
                 />
                 <NumberInput
                   value={category.amount}
@@ -69,13 +69,13 @@ export function BudgetCalculator() {
                     update({ ...value, categories: next });
                   }}
                   className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base tabular-nums"
-                  aria-label={`${category.name || "Category"} amount`}
+                  aria-label={`${category.name || "Expense"} amount`}
                 />
                 <button
                   type="button"
                   className="inline-flex h-12 w-11 items-center justify-center rounded-xl border border-border"
                   onClick={() => update({ ...value, categories: categories.filter((_, itemIndex) => itemIndex !== index) })}
-                  aria-label={`Remove ${category.name || "category"}`}
+                  aria-label={`Remove ${category.name || "expense"}`}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -84,11 +84,11 @@ export function BudgetCalculator() {
           </div>
           <button
             type="button"
-            onClick={() => update({ ...value, categories: [...categories, { name: "New category", amount: 0 }] })}
+            onClick={() => update({ ...value, categories: [...categories, { name: "", amount: 0 }] })}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
-            Add category
+            Add expense
           </button>
           <CalculatorActions
             confirmReset
@@ -101,7 +101,7 @@ export function BudgetCalculator() {
       }
       results={
         !result ? (
-          <EmptyResults slug="budget" labels={["Remaining each month", "Income", "Expenses"]} />
+          <EmptyResults slug="budget" />
         ) : (
           <>
             <HeroResult
@@ -118,7 +118,7 @@ export function BudgetCalculator() {
             <ProgressBar
               percent={result.spentPercent ?? 0}
               leftLabel={`${formatPercent(result.spentPercent, 0)} spent`}
-              rightLabel={`${formatPercent(result.remainingIncomeRate, 0)} remaining`}
+              rightLabel={`${formatPercent(result.remainingIncomeRate, 0)} left`}
             />
             <InteractiveChart model={chartModel!} />
           </>
@@ -128,27 +128,26 @@ export function BudgetCalculator() {
         result ? (
           <>
             <ResultDetailSection
-              title="Expense breakdown"
-              description="Each category as a share of spending and take-home income."
+              title="Your expenses"
             >
               <ResultDataTable
-                caption="Expense breakdown"
+                caption="Your expenses"
                 columns={[
-                  { key: "category", label: "Category" },
+                  { key: "category", label: "Expense" },
                   { key: "amount", label: "Amount" },
-                  { key: "spending", label: "% spending" },
-                  { key: "income", label: "% income" },
+                  { key: "spending", label: "Share of spending" },
+                  { key: "income", label: "Share of income" },
                 ]}
                 previewCount={5}
-                expandLabel="Show all categories"
-                collapseLabel="Show top categories"
+                expandLabel="Show all expenses"
+                collapseLabel="Show fewer"
                 rows={result.chartItems.map((item) => ({
                   key: item.name,
                   cells: {
-                    category: item.name,
+                    category: item.name || "Unnamed",
                     amount: moneyCell(item.amount, false),
-                    spending: result.expenses > 0 ? formatPercent((item.amount / result.expenses) * 100, 0) : "Not applicable",
-                    income: monthlyIncome > 0 ? formatPercent((item.amount / monthlyIncome) * 100, 0) : "Not applicable",
+                    spending: result.expenses > 0 ? formatPercent((item.amount / result.expenses) * 100, 0) : "—",
+                    income: monthlyIncome > 0 ? formatPercent((item.amount / monthlyIncome) * 100, 0) : "—",
                   },
                 }))}
               />

@@ -59,7 +59,7 @@ export function PeriodModeToggle<T extends string>({
 }
 
 export function DownloadAction({
-  label = "Download full CSV",
+  label = "Download",
   onClick,
 }: {
   label?: string;

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { CalculatorCard } from "@/components/brand/calculator-card";
 import { HeroIllustration } from "@/components/brand/hero-illustration";
 import { JsonLd } from "@/components/seo/json-ld";
-import { calculatorCategories, calculators } from "@/lib/calculators/catalog";
+import { calculatorCategories, calculatorList, calculators } from "@/lib/calculators/catalog";
 import { webApplicationJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
-import { LearningCard } from "@/components/brand/learning-card";
+import { GuideCard } from "@/components/brand/guide-card";
 import { guideList } from "@/lib/guides/catalog";
 
 export const metadata: Metadata = {
@@ -22,20 +22,20 @@ export const metadata: Metadata = {
   },
 };
 
-const featuredGuides = ["mortgage-amortization", "gross-vs-net-pay", "compound-interest"];
+const featuredGuides = ["credit-card-minimum-payments", "gross-vs-net-pay", "50-30-20-budget"];
 
 export default function HomePage() {
   return (
     <div className="site-container pb-16">
       <JsonLd data={webApplicationJsonLd()} />
       <PageHero
-        eyebrow="Free financial calculators"
+        eyebrow="Free money calculators"
         title="Understand the numbers behind your money."
-        description="Tools for mortgages, investing, retirement, budgeting, debt and savings—with clear calculations and visual explanations."
+        description="Free calculators for your home, your pay, your savings and your debt. Type in your numbers and see the answer right away."
         illustration={<HeroIllustration />}
       />
       <section id="tools" className="home-section scroll-mt-24" aria-labelledby="tools-title">
-        <h2 id="tools-title" className="section-title">All 10 calculators</h2>
+        <h2 id="tools-title" className="section-title">All {calculatorList.length} calculators</h2>
         <div className="tools-grid tools-grid-home">
           {calculatorCategories.flatMap((category) => category.slugs).map((slug) => (
             <CalculatorCard key={slug} calculator={calculators[slug]} />
@@ -44,13 +44,13 @@ export default function HomePage() {
       </section>
 
       <section className="home-section" aria-labelledby="learn-title">
-        <h2 id="learn-title" className="section-title">Learn the numbers</h2>
-        <div className="learning-grid mt-7">
+        <h2 id="learn-title" className="section-title">Guides</h2>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {featuredGuides
             .map((slug) => guideList.find((guide) => guide.slug === slug))
             .filter((guide) => guide !== undefined)
             .map((guide) => (
-              <LearningCard key={guide.slug} guide={guide} />
+              <GuideCard key={guide.slug} guide={guide} />
             ))}
         </div>
         <Link href="/guides" className="mt-7 inline-block font-semibold text-foreground">

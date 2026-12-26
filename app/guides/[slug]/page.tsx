@@ -49,7 +49,6 @@ export default async function GuidePage({ params }: PageProps) {
           "@type": "Article",
           headline: guide.title,
           description: guide.description,
-          datePublished: guide.reviewedAt,
           dateModified: guide.reviewedAt,
           author: { "@type": "Person", name: AUTHOR_NAME, url: GITHUB_URL },
           publisher: { "@id": `${SITE_URL}/#organization` },

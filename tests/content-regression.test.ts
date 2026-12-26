@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { calculators } from '../lib/calculators/catalog';
-import { inputLabel, calculationScope } from '../lib/calculators/explanation';
+import { calculatorTerms } from '../lib/calculators/page-copy';
+import { guideList } from '../lib/guides/catalog';
+import { guidePreviews } from '../lib/guides/previews';
+import fixtures from '../lib/guides/fixtures.json';
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -35,11 +38,16 @@ describe('reviewed consumer content', () => {
     }
   });
 
-  it('provides consumer input labels and scope for every calculator', () => {
-    for (const calculator of Object.values(calculators)) {
-      for (const input of calculator.inputs) expect(inputLabel(input)).not.toMatch(/[a-z][A-Z]/);
-      expect(calculationScope[calculator.slug].included.length).toBeGreaterThan(0);
-      expect(calculationScope[calculator.slug].notModeled.length).toBeGreaterThan(0);
+  it('keeps finance jargon out of guides and calculator pages', () => {
+    const jargon = /\b(nominal|modeled|amortizing|deterministic|drawdown|accumulation|denominator|ledger|horizon|illustrative|outflows?|unassigned|FICA|semimonthly|biweekly|non-amortizing|equity|liquidity|methodology|assumptions?)\b/i;
+    const pages: Record<string, unknown> = {
+      ...Object.fromEntries(Object.values(calculators).map(({ slug, name, subtitle, description, faqs, formula, formulaNote, assumptions }) => [slug, [name, subtitle, description, faqs, formula, formulaNote, assumptions, calculatorTerms[slug]]])),
+      ...Object.fromEntries(guideList.map(({ slug, title, summary, intro, answer, sections }) => [slug, { title, summary, intro, answer, sections, preview: guidePreviews[slug], exhibits: sections.flatMap((section) => section.exhibit ? [fixtures.exhibits[section.exhibit as keyof typeof fixtures.exhibits]].map(({ title: name, columns, rows }) => ({ name, columns, rows })) : []) }])),
+    };
+    for (const [slug, copy] of Object.entries(pages)) {
+      // "Nominal return" is what people search for, and this guide explains it.
+      const text = JSON.stringify(copy).replace(slug === 'nominal-vs-real-return' ? /nominal/gi : /$^/, '');
+      expect(text.match(jargon)?.[0], slug).toBeUndefined();
     }
   });
 
@@ -54,11 +62,10 @@ describe('reviewed consumer content', () => {
     }
   });
 
-  it('keeps the corrected savings, debt and budget conventions explicit', () => {
-    expect(calculators['savings-goal'].formula).toContain('Current savings × (1 + r)^n');
-    expect(calculators['savings-goal'].formula).toContain('at r = 0, use n');
-    expect(calculators['debt-snowball'].formula).toContain('Required minimum payments are reserved');
-    expect(calculators.budget.formula).toContain('Left over each month');
-    expect(calculators['net-worth'].formula).toBe('Net worth = Assets − Liabilities');
+  it('keeps the math on How it works complete', () => {
+    for (const calculator of Object.values(calculators)) {
+      expect(calculator.formula.length, calculator.slug).toBeGreaterThan(20);
+      expect(calculator.assumptions.length, calculator.slug).toBeGreaterThan(0);
+    }
   });
 });

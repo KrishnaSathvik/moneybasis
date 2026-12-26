@@ -42,17 +42,17 @@ export function OgCard({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
         <BrandMark />
-        <div style={{ fontSize: 28, fontWeight: 600, color: "#0F172A" }}>{SITE_NAME}</div>
+        <div style={{ fontSize: 28, fontWeight: 600, color: "#111111" }}>{SITE_NAME}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 64, fontWeight: 700, color: "#0F172A", lineHeight: 1.1 }}>{title}</div>
-        <div style={{ fontSize: 28, color: "#64748B", lineHeight: 1.4, maxWidth: 900 }}>{description}</div>
+        <div style={{ fontSize: 64, fontWeight: 700, color: "#111111", lineHeight: 1.1 }}>{title}</div>
+        <div style={{ fontSize: 28, color: "#58606E", lineHeight: 1.4, maxWidth: 900 }}>{description}</div>
       </div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
-        <div style={{ fontSize: 24, color: "#2563EB", fontWeight: 600 }}>moneybasis.app</div>
+        <div style={{ fontSize: 24, color: "#111111", fontWeight: 600 }}>moneybasis.app</div>
         <svg width="220" height="72" viewBox="0 0 220 72">
-          <path d="M8 58 L48 36 L86 44 L128 18 L212 28" fill="none" stroke="#BFDBFE" strokeWidth="8" />
-          <path d="M8 58 L48 36 L86 44 L128 18 L212 28 V68 H8 Z" fill="#EFF6FF" />
+          <path d="M8 58 L48 36 L86 44 L128 18 L212 28" fill="none" stroke="#D4D4D4" strokeWidth="8" />
+          <path d="M8 58 L48 36 L86 44 L128 18 L212 28 V68 H8 Z" fill="#F5F5F5" />
         </svg>
       </div>
     </div>

@@ -12,7 +12,6 @@ import {
   CalculatorActions,
   CalculatorFrame,
 } from "@/components/calculator/frame";
-import { ResultDataTable, ResultDetailSection, moneyCell } from "@/components/calculator/result-detail";
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
@@ -132,13 +131,13 @@ export function NetWorthCalculator() {
       share={<div className="flex flex-wrap items-center gap-2"><DeviceSaveButton saved={saved} dirty={dirty} onSave={save} onClear={clear} /><ShareBar slug="net-worth" payload={payload} /></div>}
       title="Net Worth Calculator"
       description={calculators["net-worth"].subtitle}
-      formTitle="Your balance sheet"
+      formTitle="Your list"
       inputs={
         <div className="space-y-6">
           <section className="space-y-3">
-            <h3 className="text-sm font-semibold">Assets</h3>
+            <h3 className="text-sm font-semibold">What you own</h3>
             <div className="row-editor text-xs text-muted">
-              <span>Asset type</span>
+              <span>Type</span>
               <span>Value ($)</span>
             </div>
             {assets.map((item) => (
@@ -161,14 +160,14 @@ export function NetWorthCalculator() {
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium"
             >
               <Plus className="h-4 w-4" />
-              Add asset
+              Add something you own
             </button>
           </section>
           <section className="space-y-3">
-            <h3 className="text-sm font-semibold">Liabilities</h3>
+            <h3 className="text-sm font-semibold">What you owe</h3>
             <div className="row-editor text-xs text-muted">
-              <span>Liability type</span>
-              <span>Balance ($)</span>
+              <span>Type</span>
+              <span>Owed ($)</span>
             </div>
             {liabilities.map((item) => (
               <LedgerRow
@@ -192,7 +191,7 @@ export function NetWorthCalculator() {
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium"
             >
               <Plus className="h-4 w-4" />
-              Add liability
+              Add something you owe
             </button>
           </section>
           <CalculatorActions
@@ -208,19 +207,18 @@ export function NetWorthCalculator() {
       results={
         !snapshot ? (
           <EmptyResults slug="net-worth"
-            labels={["Current net worth", "Total assets", "Total liabilities"]}
           />
         ) : (
           <>
             <HeroResult
-              label="Current net worth"
+              label="Your net worth"
               value={formatMoney(snapshot.current)}
               tone={snapshot.current >= 0 ? "positive" : "negative"}
               note="What you own minus what you owe."
               stats={[
-                { label: "Total assets", value: formatMoney(totalAssets) },
+                { label: "You own", value: formatMoney(totalAssets) },
                 {
-                  label: "Total liabilities",
+                  label: "You owe",
                   value: formatMoney(totalLiabilities),
                   tone: "negative",
                 },
@@ -229,14 +227,14 @@ export function NetWorthCalculator() {
             <InteractiveChart model={chartModel} />
             <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow)]">
               <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">Future projection</p>
+                <p className="font-semibold">Look ahead</p>
                 <SegmentedControl
-                  label="Projection"
+                  label="Look ahead"
                   value={showProjection ? "on" : "off"}
                   onChange={(value) => setShowProjection(value === "on")}
                   options={[
-                    { value: "off", label: "Current only" },
-                    { value: "on", label: "Project" },
+                    { value: "off", label: "Off" },
+                    { value: "on", label: "On" },
                   ]}
                 />
               </div>
@@ -244,7 +242,7 @@ export function NetWorthCalculator() {
                 <div className="mt-4 space-y-4">
                   <NumberField
                     id="savings"
-                    label="Monthly savings"
+                    label="What you save each month"
                     prefix="$"
                     value={monthlySavings}
                     onChange={(next) =>
@@ -253,7 +251,7 @@ export function NetWorthCalculator() {
                   />
                   <NumberField
                     id="growth"
-                    label="Expected asset growth"
+                    label="Yearly growth on what you own"
                     suffix="%"
                     step="0.5"
                     value={assetReturnPercent}
@@ -263,12 +261,12 @@ export function NetWorthCalculator() {
                     {...percentFieldMessage(
                       assetReturnPercent,
                       15,
-                      "Asset growth",
+                      "This",
                     )}
                   />
                   <NumberField
                     id="pay"
-                    label="Monthly debt payments"
+                    label="What you pay on debt each month"
                     prefix="$"
                     value={monthlyDebtPaydown}
                     onChange={(next) =>
@@ -277,7 +275,7 @@ export function NetWorthCalculator() {
                   />
                   <NumberField
                     id="debt-rate"
-                    label="Average debt rate"
+                    label="Average interest rate on debt"
                     suffix="%"
                     step="0.5"
                     value={debtInterestPercent}
@@ -287,7 +285,7 @@ export function NetWorthCalculator() {
                     {...percentFieldMessage(
                       debtInterestPercent,
                       30,
-                      "Debt rate",
+                      "This",
                     )}
                   />
                   <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -320,45 +318,12 @@ export function NetWorthCalculator() {
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-muted">
-                  Choose “Project” to estimate how your net worth could grow with monthly saving and debt payments.
+                  Turn this on to see where you could be in 10, 20 or 30 years.
                 </p>
               )}
             </div>
           </>
         )
-      }
-      analysis={
-        snapshot ? (
-          <ResultDetailSection
-              title="Assets & liabilities"
-              description="Everything you entered, by type."
-            >
-              <div className="grid gap-6 sm:grid-cols-2">
-                <ResultDataTable
-                  caption="Assets"
-                  columns={[
-                    { key: "name", label: "Assets" },
-                    { key: "amount", label: "Amount" },
-                  ]}
-                  rows={assets.filter((item) => item.amount).map((item) => ({
-                    key: item.id,
-                    cells: { name: itemLabel(item), amount: moneyCell(item.amount, false) },
-                  }))}
-                />
-                <ResultDataTable
-                  caption="Liabilities"
-                  columns={[
-                    { key: "name", label: "Liabilities" },
-                    { key: "amount", label: "Amount" },
-                  ]}
-                  rows={liabilities.filter((item) => item.amount).map((item) => ({
-                    key: item.id,
-                    cells: { name: itemLabel(item), amount: moneyCell(item.amount, false) },
-                  }))}
-                />
-              </div>
-            </ResultDetailSection>
-        ) : null
       }
     />
   );
@@ -366,8 +331,15 @@ export function NetWorthCalculator() {
 
 const groupLabels: Record<string, string> = {
   Cash: "Cash & savings",
-  Investments: "Brokerage",
-  Vehicles: "Vehicle",
+  Investments: "Investments",
+  Retirement: "Retirement savings",
+  Vehicles: "Car",
+  "Auto Loans": "Car loan",
+  "Credit Cards": "Credit cards",
+  "Student Loans": "Student loans",
+  "Personal Loans": "Personal loan",
+  "Other Assets": "Other",
+  "Other Debt": "Other",
 };
 
 /** The name shown for a row: its custom name for "Other" types, otherwise the type itself. */
@@ -391,7 +363,7 @@ function LedgerRow({
     <div className="row-editor ledger-row">
       <div>
         <select
-          aria-label="Account type"
+          aria-label="Type"
           value={item.group}
           onChange={(event) => onChange({ group: event.target.value })}
           className="h-12 rounded-xl border border-border bg-card px-2 text-sm"
@@ -404,8 +376,8 @@ function LedgerRow({
         </select>
         {item.group.startsWith("Other") ? (
           <input
-            aria-label="Custom account name"
-            placeholder="Custom name (optional)"
+            aria-label="Name"
+            placeholder="Name (optional)"
             value={item.name}
             onChange={(e) => onChange({ name: e.target.value })}
             className="mt-2 h-12 rounded-xl border border-border px-2"

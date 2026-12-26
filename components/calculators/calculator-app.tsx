@@ -1,4 +1,5 @@
 import { BudgetCalculator } from "@/components/calculators/budget-calculator";
+import { CreditCardPayoffCalculator } from "@/components/calculators/credit-card-payoff-calculator";
 import { DebtSnowballCalculator } from "@/components/calculators/debt-snowball-calculator";
 import { InvestmentCalculator } from "@/components/calculators/investment-calculator";
 import { LoanPayoffCalculator } from "@/components/calculators/loan-payoff-calculator";
@@ -20,6 +21,8 @@ export function CalculatorApp({ slug }: { slug: CalculatorSlug }) {
       return <SalaryCalculator />;
     case "loan-payoff":
       return <LoanPayoffCalculator />;
+    case "credit-card-payoff":
+      return <CreditCardPayoffCalculator />;
     case "net-worth":
       return <NetWorthCalculator />;
     case "budget":

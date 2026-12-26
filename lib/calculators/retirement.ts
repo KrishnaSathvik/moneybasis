@@ -7,6 +7,8 @@ export type RetirementInput = {
   monthlyContribution: number;
   annualReturnPercent: number;
   monthlyNeed: number;
+  /** Social Security, a pension or other monthly income in retirement, in today's dollars. */
+  monthlyOtherIncome?: number;
   inflationPercent?: number;
   contributionIncreasePercent?: number;
   withdrawalRatePercent?: number;
@@ -14,6 +16,7 @@ export type RetirementInput = {
 };
 
 export type RetirementResult = {
+  /** What savings must cover each month at retirement: spending minus other income, raised with inflation. */
   monthlyNeedAtRetirement: number;
   monthlyWithdrawalToday: number;
   drawdownStatus: "depleted" | "funded-through-horizon";
@@ -59,11 +62,11 @@ export function calculateRetirement(input: RetirementInput): RetirementResult {
   const drawRate = Math.min(input.annualReturnPercent / 100, 0.05) / 12;
   const inflation = (input.inflationPercent ?? 0) / 100;
   const inflationToRetirement = (1 + inflation) ** yearsToSave;
-  const monthlyNeedAtRetirement = input.monthlyNeed * inflationToRetirement;
+  const monthlyNeedAtRetirement = Math.max(0, input.monthlyNeed - (input.monthlyOtherIncome ?? 0)) * inflationToRetirement;
   const drawPeriods = yearsToMonths(lifeExpectancy - input.retirementAge);
   let remaining = nestEgg;
   let drawMonths = 0;
-  // Spending is entered in today's dollars, then raised annually throughout retirement.
+  // Spending and other income are entered in today's dollars; the gap is raised annually throughout retirement.
   for (let month = 1; month <= drawPeriods && remaining > 0; month++) {
     const spending = monthlyNeedAtRetirement * (1 + inflation) ** Math.floor((month - 1) / 12);
     remaining = Math.max(0, remaining * (1 + drawRate) - spending);
@@ -71,7 +74,7 @@ export function calculateRetirement(input: RetirementInput): RetirementResult {
     if (month % 12 === 0 || month === drawPeriods || remaining === 0) series.push({ age: input.retirementAge + month / 12, value: remaining, phase: "drawdown", annualSpending: spending * 12 });
   }
 
-  // With no spending need there is nothing to draw down, so the plan is funded.
+  // With nothing to cover from savings there is nothing to draw down, so the plan is funded.
   const funded = remaining > 0 || monthlyNeedAtRetirement === 0;
 
   return {

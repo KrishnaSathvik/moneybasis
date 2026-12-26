@@ -55,7 +55,7 @@ export function InvestmentCalculator() {
   );
   const returnMessage = rateFieldMessage(annualReturnPercent, 15);
 
-  useSharedInputs({ startingAmount, monthlyContribution, annualReturnPercent, years, compoundingFrequency, contributionIncreasePercent, inflationPercent }, (shared) => { setStartingAmount(shared.startingAmount); setMonthlyContribution(shared.monthlyContribution); setAnnualReturnPercent(shared.annualReturnPercent); setYears(shared.years); setCompoundingFrequency(shared.compoundingFrequency); setContributionIncreasePercent(shared.contributionIncreasePercent); setInflationPercent(shared.inflationPercent); });
+  useSharedInputs({ startingAmount, monthlyContribution, annualReturnPercent, years, compoundingFrequency, contributionIncreasePercent, inflationPercent }, (shared) => { setStartingAmount(shared.startingAmount); setMonthlyContribution(shared.monthlyContribution); setAnnualReturnPercent(shared.annualReturnPercent); setYears(shared.years); setCompoundingFrequency(shared.compoundingFrequency); setContributionIncreasePercent(shared.contributionIncreasePercent); setInflationPercent(shared.inflationPercent); if (shared.contributionIncreasePercent || shared.inflationPercent) setShowAdvanced(true); });
 
   const chartModel = useMemo(() => result ? investmentChart(result) : null, [result]);
 
@@ -68,15 +68,14 @@ export function InvestmentCalculator() {
             />}
       title="Compound Interest Calculator"
       description={calculators["compound-interest"].subtitle}
-      formTitle="Investment details"
-      formNote="Enter your details to calculate your future value."
+      formTitle="Your savings"
       inputs={
         <div className="space-y-4">
-          <NumberField id="starting" label="Initial investment" prefix="$" value={startingAmount} onChange={setStartingAmount} />
-          <NumberField id="monthly" label="Monthly contribution" prefix="$" value={monthlyContribution} onChange={setMonthlyContribution} />
+          <NumberField id="starting" label="Starting amount" prefix="$" value={startingAmount} onChange={setStartingAmount} />
+          <NumberField id="monthly" label="Monthly deposit" prefix="$" value={monthlyContribution} onChange={setMonthlyContribution} />
           <NumberField
             id="return"
-            label="Annual return"
+            label="Yearly return"
             suffix="%"
             step="0.5"
             value={annualReturnPercent}
@@ -84,46 +83,37 @@ export function InvestmentCalculator() {
             error={returnMessage.error}
             warning={returnMessage.warning}
           />
-          <SelectField
-            id="years"
-            label="Time period"
-            value={String(years)}
-            onChange={(value) => setYears(Number(value))}
-            options={[5, 10, 20, 30, 40].map((year) => ({
-              value: String(year),
-              label: `${year} years`,
-            }))}
-          />
+          <NumberField id="years" label="Years" value={years} onChange={setYears} />
           <SelectField
             id="compounding"
-            label="Compounding frequency"
+            label="How often it compounds"
             value={compoundingFrequency}
             onChange={(value) => setCompoundingFrequency(value as CompoundingFrequency)}
             options={[
-              { value: "annually", label: "Annually" },
-              { value: "semiannually", label: "Semiannually" },
-              { value: "quarterly", label: "Quarterly" },
+              { value: "annually", label: "Once a year" },
+              { value: "semiannually", label: "Twice a year" },
+              { value: "quarterly", label: "Every 3 months" },
               { value: "monthly", label: "Monthly" },
               { value: "daily", label: "Daily" },
             ]}
           />
           <button type="button" className="text-sm font-medium text-primary" onClick={() => setShowAdvanced((value) => !value)}>
-            {showAdvanced ? "Hide advanced options" : "Show advanced options"}
+            {showAdvanced ? "Hide more options" : "More options"}
           </button>
           {showAdvanced ? (
             <>
               <NumberField
                 id="increase"
-                label="Annual contribution increase"
+                label="Raise my deposit each year by"
                 suffix="%"
                 step="0.5"
                 value={contributionIncreasePercent}
                 onChange={setContributionIncreasePercent}
-                {...percentFieldMessage(contributionIncreasePercent, 20, "Contribution increase")}
+                {...percentFieldMessage(contributionIncreasePercent, 20, "This")}
               />
               <NumberField
                 id="inflation"
-                label="Inflation"
+                label="Yearly inflation"
                 suffix="%"
                 step="0.5"
                 value={inflationPercent}
@@ -149,22 +139,19 @@ export function InvestmentCalculator() {
       }
       results={
         !result ? (
-          <EmptyResults slug="compound-interest" labels={["Future value", "Contributions", "Investment growth"]} />
+          <EmptyResults slug="compound-interest" />
         ) : (
           <>
             <HeroResult
-              label="Estimated future value"
+              label={`What you could have in ${years} ${years === 1 ? "year" : "years"}`}
               value={formatMoney(result.finalValue)}
-              note={`in ${years} years`}
+              note={inflationPercent !== 0 ? `That would buy about what ${formatMoney(result.realFutureValue)} buys today.` : undefined}
               stats={[
                 { label: "Starting amount", value: formatMoney(startingAmount) },
-                { label: "Monthly contributions", value: formatMoney(result.totalContributed - startingAmount) },
-                { label: "Modeled growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
+                { label: "Your deposits", value: formatMoney(result.totalContributed - startingAmount) },
+                { label: "Growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
               ]}
             />
-            {inflationPercent !== 0 ? (
-              <p className="text-sm text-muted">Inflation-adjusted value: {formatMoney(result.realFutureValue)}.</p>
-            ) : null}
             <InteractiveChart model={chartModel!} />
           </>
         )
@@ -173,19 +160,18 @@ export function InvestmentCalculator() {
         result ? (
           <>
             <ResultDetailSection
-              title="Growth by year"
-              description="Year-end contributions, modeled growth, and balance from the same result used in the chart."
+              title="Year by year"
             >
               <ResultDataTable
-                caption="Growth by year"
+                caption="Year by year"
                 columns={[
                   { key: "year", label: "Year" },
-                  { key: "contributed", label: "Contributed" },
-                  { key: "growth", label: "Modeled growth", tone: result.series.some((row) => row.growth < 0) ? undefined : "growth" },
+                  { key: "contributed", label: "You put in" },
+                  { key: "growth", label: "Growth", tone: result.series.some((row) => row.growth < 0) ? undefined : "growth" },
                   { key: "balance", label: "Balance" },
                 ]}
                 previewCount={5}
-                expandLabel="View full projection"
+                expandLabel="Show every year"
                 collapseLabel="Show fewer years"
                 rows={result.series.map((row) => ({
                   key: `Year ${row.year}`,

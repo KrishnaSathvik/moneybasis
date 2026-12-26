@@ -26,7 +26,7 @@ test.describe("responsive container pass v1", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       expect(Math.abs(shell - header)).toBeLessThanOrEqual(2);
       expect(Math.abs(shell - footer)).toBeLessThanOrEqual(2);
-      expect(toolCols).toBe(5);
+      expect(toolCols).toBe(4);
       measured[width] = { shell, header, ratio: shell / width };
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true });
       if (width === 1792) {
@@ -84,7 +84,7 @@ test.describe("responsive container pass v1", () => {
 
       await page.goto("/guides/apr-vs-apy");
       const article = await widthOf(page, ".guide-page");
-      const prose = await page.locator(".guide-prose").first().boundingBox();
+      const prose = await page.locator(".guide-section p").first().boundingBox();
       expect(Math.abs(article - directory)).toBeLessThanOrEqual(2);
       expect(prose!.width).toBeLessThanOrEqual(780);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

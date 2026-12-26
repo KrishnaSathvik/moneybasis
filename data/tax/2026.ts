@@ -48,4 +48,5 @@ export const tax2026: TaxYearData = {
   socialSecurityWageBase: 184_500,
   socialSecurityRate: 0.062,
   medicareRate: 0.0145,
+  retirement401kLimit: 24_500,
 };

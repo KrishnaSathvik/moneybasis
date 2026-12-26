@@ -1,70 +1,104 @@
 import type { GuideContent } from '../types';
-import { money as m } from '../numbers';
+import { money as m, count as n, time as t } from '../numbers';
+
 export const debtGuides: GuideContent[] = [
 {
-slug:'debt-snowball-vs-avalanche',title:'Debt Snowball vs Debt Avalanche',seoTitle:'Debt Snowball vs Debt Avalanche: Worked Comparison',description:'Compare two ways to pay down debt using the same monthly budget, minimum payments and same-month rollover, with a verified three-debt example.',summary:'See how the order of extra payments differs from payoff dates and interest costs.',intro:'Snowball and avalanche are two ways to aim extra debt payments. To compare them fairly, keep the debts and the monthly budget the same. Change only the order.',takeaway:'Both methods keep paying every minimum. Snowball targets the smallest starting balance first. Avalanche targets the highest rate first. Your monthly budget, and whether you stick with the plan, also matter.',category:'Debt',relatedCalculator:'debt-snowball',calculatorAssociations:['debt-snowball','loan-payoff','budget'],reviewedAt:'2026-12-10',relatedGuides:['credit-card-minimum-payments','loan-prepayments','apr-vs-apy'],ogHeadline:'Two priorities, one debt budget',ogSubheadline:'Minimums, rollover and the cost of payment order.',fixtureIds:['debt-snowball','debt-avalanche'],
-sections:[
-{id:'priority',heading:'Two ways to aim extra money',body:`The snowball method sends extra money to the smallest balance first. You keep making the required payments on your other debts. The avalanche method sends extra money to the highest interest rate first. The CFPB’s debt worksheet explains both methods and why people pick each one.
+  slug: 'credit-card-minimum-payments',
+  title: 'Credit Card Minimum Payments: What They Really Cost',
+  seoTitle: 'How Long to Pay Off a Credit Card With Minimum Payments',
+  description: 'Paying only the minimum on a $5,000 card at 22% takes over 16 years and costs more in interest than you borrowed. See what $150, $200 or $250 a month does.',
+  summary: 'Pay only the minimum on $5,000 and it takes over 16 years.',
+  intro: 'The minimum keeps your card in good standing. It does very little to pay it off.',
+  answer: `On a $5,000 balance at 22% APR, paying only the minimum takes ${t('card.minMonths')} and costs about ${m('card.minInterest')} in interest. Paying $200 every month clears it in ${t('card.months200')} and costs ${m('card.interest200')}.`,
+  category: 'Debt', relatedCalculator: 'credit-card-payoff', otherCalculators: ['debt-snowball', 'budget'], reviewedAt: '2026-12-26',
+  relatedGuides: ['debt-snowball-vs-avalanche', 'apr-vs-apy', 'emergency-fund'],
+  ogHeadline: 'What the minimum payment really costs', ogSubheadline: '$5,000 at 22% takes over 16 years.',
+  fixtureIds: ['card-minimum', 'card-set-150', 'card-set-200', 'card-set-250'],
+  sections: [
+    { id: 'example', heading: 'Example: $5,000 at 22%', body: `The first minimum payment is about ${m('card.minFirst')}. Around ${m('card.firstInterest')} of that is interest, so only $50 comes off what you owe.
 
-In MoneyBasis, snowball goes by starting balance, smallest first. Avalanche goes by rate, highest first. If two rates tie, the smaller balance goes first. Any ties left keep the order you entered. The order is set once, at the start, not re-sorted every month.
+See how much a little more helps. Paying $150 every month is only $8 more than that first minimum, and it saves you 12 years.`, exhibit: 'card' },
+    { id: 'why-so-slow', heading: 'Why the minimum takes so long', body: `Many cards set the minimum at 1% of what you owe plus that month’s interest, with a floor of around $25 to $40. So as your balance goes down, your payment goes down too. You pay less and less, and it drags on.
 
-A clear rule means two plans with the same name always send extra money to the same place. Neither order lets you skip the minimums on your other debts.`,sources:['debt']},
-{id:'shared-budget',heading:'Minimums come out of one monthly budget',body:`Your monthly debt budget is the total for all your listed debts. It is not extra money on top of each minimum. Each month, MoneyBasis adds interest first. Then it sets aside each debt’s minimum, capped at what that debt owes plus interest. The rest goes out in your chosen order.
+The fix is simple. Pick an amount and pay that same amount every month, even when the card asks for less.`, sources: ['cardMinimums'] },
+    { id: 'your-statement', heading: 'Check your own statement', body: `Your statement shows your card’s real minimum. It also has a box that says how long you’ll take if you pay only the minimum, and what to pay each month to be done in three years. Card companies have to show you this.` },
+    { id: 'paying-more', heading: 'Ways to pay it off faster', body: `**Stop adding to it.** Use a debit card while you pay this one down.
 
-If a debt is paid off before its share runs out, the leftover moves to the next debt that same month. Otherwise part of your budget would sit unused, making the plan slower. In the last month, the plan pays only what’s needed. Unused budget isn’t counted as an extra debt payment.
+**Set up an automatic payment** for more than the minimum, so you don’t have to decide each month.
 
-A budget below your total minimums won’t work with either method. Putting one debt first doesn’t excuse missing the others’ required payments. The calculator rejects a budget that’s too small instead of inventing a plan that works.`},
-{id:'example',heading:'Example: three debts and $800 a month',body:`Say you have a credit card with $4,200 at 19.9% and a $120 minimum. You also have a personal loan with $3,500 at 12% and a $110 minimum. And you have a car loan with $11,000 at 6.5% and a $265 minimum. The minimums total $495. That leaves $305 of the $800 budget for extra payments at the start.
+**Look at a balance transfer.** Some cards charge 0% for a year or more. There’s usually a fee, and the rate jumps later, so have a plan to finish in time.
 
-Snowball sends that first extra money to the personal loan. Avalanche sends it to the credit card. Both keep paying the car loan minimum. Each yearly rate is fixed and divided by 12, and payments come after each month’s interest. Neither plan adds new charges, fees or missed payments.
-
-Both methods pay off these debts in 26 months. Snowball costs ${m('debt.snowballInterest')} in interest. Avalanche costs ${m('debt.avalancheInterest')}. So the same number of months does not mean the same cost. The final partial payments differ.`,exhibits:['debt']},
-{id:'payoff-order',heading:'Which debt you target vs. which ends first',body:`Priority says where extra money goes. Payoff order is when each balance actually hits zero. A lower-priority debt can still finish early through its own minimum payments. So the payoff timeline can differ from the priority list.
-
-The tables below show both for the example, plus the first month’s payments. MoneyBasis tracks each debt by its own ID. That way, paying off one doesn’t erase another with the same name.
-
-On a real statement, the minimum may change as the balance changes. This example keeps each minimum fixed, except that the final amount due is capped. Keep that in mind when you compare it with a real account.`,exhibits:['debt-snowball','debt-avalanche']},
-{id:'cost-and-behavior',heading:'Cost vs. sticking with it',body:`Paying the highest rate first cuts your exposure to that rate sooner. In this fixed-rate, fixed-budget example, avalanche costs less interest. But the math can’t tell which plan a given person will stick with. Income changes, other bills and motivation all play a part.
-
-Snowball focuses on closing smaller balances, which can show progress sooner with some debt lists. It doesn’t promise the first account always closes faster. And the calculator can’t measure motivation.
-
-Comparing methods with different budgets hides the effect of the order. A bigger monthly payment can matter more than a small change in order. So compare both methods on the same budget first. Then, separately, test a budget change you could keep up.`},
-{id:'limits',heading:'Where the plan stops matching your debt',body:`The calculator assumes fixed rates, no new borrowing, no fees and regular monthly payments. It does not model promo rates ending, daily credit-card interest, variable rates, late-payment rules or settlements. It also skips how a lender splits payments across several balances on one account.
-
-If a payment doesn’t cover the interest, the balance can grow. A simulation that stops is not the same as a payoff. MoneyBasis caps this plan at 600 months. It tells you whether the debts are paid off or still owed at that point.
-
-Payoff dates are estimates in calendar months, not payoff quotes from your lender. The tool shows how your budget, order, interest and balances relate under one clear set of assumptions.`},
-],exercise:'Enter the three balances, rates and minimums from the example with an $800 total monthly budget. Switch only the method. Compare first-month payments, each debt’s payoff month and total interest. Then change the budget on its own. This shows the effect of paying more apart from the effect of changing the order.',
+**Got more than one card?** Pay the minimum on all of them and put the extra on one.`, sources: ['debt'] },
+    { id: 'cannot-pay', heading: 'If you can’t pay the minimum', body: `Call the card company before you miss a payment. Many have hardship plans with a lower rate for a while. A nonprofit credit counselor can also help you make a plan, often for free.` },
+  ],
+  tryIt: { mode: 'minimum', balance: 5000, aprPercent: 22, monthlyPayment: 200 },
 },
 {
-slug:'loan-prepayments',title:'Extra Loan Payments: How Principal, Interest and Payoff Change',seoTitle:'Extra Loan Payments: Principal, Interest and Payoff',description:'Compare $300 and $400 monthly payments on a $10,000 loan at 12%, including the first payments, final partial payment and interest saved.',summary:'Follow an extra payment through the balance, later interest and the final payoff.',intro:'An extra principal payment does more than lower today’s balance. It also lowers the amount that later interest is charged on. That can shorten your loan.',takeaway:'In a fixed-rate monthly model, paying down principal sooner means less interest later. The last payment is capped at what’s still owed. A payment at or below the monthly interest works differently.',category:'Debt',relatedCalculator:'loan-payoff',calculatorAssociations:['loan-payoff','debt-snowball','mortgage'],reviewedAt:'2026-12-10',relatedGuides:['debt-snowball-vs-avalanche','mortgage-amortization','apr-vs-apy'],ogHeadline:'What an extra $100 changes',ogSubheadline:'A loan balance, two payment paths and a partial final payment.',fixtureIds:['loan-300','loan-400'],
-sections:[
-{id:'monthly-ledger',heading:'Each payment has an interest part and a principal part',body:`MoneyBasis uses a simple monthly model. Interest equals the starting balance times the yearly rate divided by 12. Then the payment is applied. The part that pays down principal is the payment minus that month’s interest. The ending balance becomes next month’s starting balance.
+  slug: 'debt-snowball-vs-avalanche',
+  title: 'Debt Snowball vs Debt Avalanche',
+  seoTitle: 'Debt Snowball vs Avalanche: Which Should You Use?',
+  description: 'Snowball pays the smallest balance first. Avalanche pays the highest interest rate first. See both on the same three debts, and which one saves more.',
+  summary: 'Smallest balance first, or highest interest rate first.',
+  intro: 'Both plans work. They only disagree about which debt gets your extra money first.',
+  answer: 'Avalanche pays the highest interest rate first and usually costs you less. Snowball pays the smallest balance first, so you finish one sooner and see progress. The best one is the one you’ll stick with.',
+  category: 'Debt', relatedCalculator: 'debt-snowball', otherCalculators: ['credit-card-payoff', 'budget'], reviewedAt: '2026-12-26',
+  relatedGuides: ['credit-card-minimum-payments', 'loan-prepayments', '50-30-20-budget'],
+  ogHeadline: 'Smallest debt or highest rate?', ogSubheadline: 'Two ways to pay off debt, side by side.', fixtureIds: ['debt-snowball', 'debt-avalanche'],
+  sections: [
+    { id: 'how-they-work', heading: 'How each one works', body: `Either way, you pay the minimum on everything. The money you have left goes to one debt until it’s gone. Then you move that whole payment to the next one.`, compare: [
+      { title: 'Snowball', points: ['Smallest balance first', 'You finish a debt sooner', 'Usually costs a bit more'] },
+      { title: 'Avalanche', points: ['Highest interest rate first', 'The first win can take longer', 'Usually costs the least'] },
+    ], sources: ['debt'] },
+    { id: 'example', heading: 'Example: three debts, $800 a month', body: `You owe $4,200 on a card at 19.9%, $3,500 on a personal loan at 12%, and $11,000 on a car at 6.5%.
 
-The order matters. In the model, an extra payment made at month end doesn’t undo interest already charged that month. It lowers the balance for the months after. This is the same principal-and-interest split used in mortgage amortization. Real loan contracts can have different timing rules.`,sources:['mortgage']},
-{id:'example',heading:'Example: $10,000 at 12%, paying $300',body:`A 12% yearly rate divided by 12 is 1% a month. First-month interest is $100. So a $300 payment cuts principal by $200, leaving $9,800. Month-two interest is $98. The next $300 payment cuts principal by $202, leaving $9,598.
+Snowball starts with the personal loan. Avalanche starts with the card.
 
-The loan is paid off after 41 monthly payments, including a smaller final payment. Total interest is ${m('loan.300Interest')}. The math keeps full precision and rounds only for display. A lender that rounds differently or uses other payment dates may show a slightly different balance.`,exhibits:['loan-ledger-300']},
-{id:'extra-payment',heading:'Add $100 a month and see what changes',body:`With a $400 payment, first-month interest is still $100, since both plans start with the same balance. Now $300 goes to principal, and the balance drops to $9,700. Month-two interest is $97. Then $303 goes to principal, and the balance becomes $9,397.
+Both finish in ${n('debt.avalancheMonths')} months. Avalanche saves about $190 in interest. Snowball gets rid of a whole debt two months sooner.`, exhibit: 'debt' },
+    { id: 'choosing', heading: 'Which one should you pick?', body: `If your rates are far apart, avalanche can save you a lot. A 25% card next to a 5% car loan is a good case for it.
 
-The bigger payment pays off the loan in 29 months, with ${m('loan.400Interest')} of interest. Compared with paying $300, that’s 12 fewer months and ${m('loan.saved')} less interest under these assumptions. You save because the balance shrinks sooner. The interest rate doesn’t change.
+If your rates are close, the difference is small. Then snowball’s quick win may be worth more to you.
 
-Both lines drop to zero after each payoff. A line that reaches zero shows the balance is paid off. A line that just stops at the tool’s time limit does not.`,exhibits:['loan-ledger-400','loan-comparison','loan']},
-{id:'partial-and-one-time',heading:'Monthly extras vs. one-time extras',body:`A monthly extra raises your payment starting in the first month. A one-time extra is added only in the month you pick, after that month’s interest. If the debt is already paid off by then, there’s nothing left for it to go to.
+If you’ve tried before and given up, try snowball. Seeing a balance hit zero keeps many people going.` },
+    { id: 'more-money', heading: 'What helps more than the order', body: `Paying more each month beats either method. An extra $100 a month does more than switching from one to the other.
 
-The last payment is capped at the principal left plus that month’s interest. You don’t pay the full regular amount when you owe less. That’s why total paid isn’t always the monthly payment times the number of months.
+Try not to add new debt while you’re doing this. And keep a small emergency fund, so a car repair doesn’t go on the card you just paid off.` },
+  ],
+  tryIt: { monthlyBudget: 800, method: 'snowball', debts: [
+    { id: 'card', name: 'Credit card', balance: 4200, rate: 19.9, minimumPayment: 120 },
+    { id: 'personal', name: 'Personal loan', balance: 3500, rate: 12, minimumPayment: 110 },
+    { id: 'car', name: 'Car loan', balance: 11000, rate: 6.5, minimumPayment: 265 },
+  ] },
+},
+{
+  slug: 'loan-prepayments',
+  title: 'What Happens When You Pay Extra on a Loan',
+  seoTitle: 'Paying Extra on a Loan: How Much Time and Interest You Save',
+  description: 'See what an extra $100 a month does to a $10,000 loan at 12%, how to make sure it lowers what you owe, and when paying extra isn’t the best use of your money.',
+  summary: 'Extra money lowers what you owe, so there’s less to charge interest on.',
+  intro: 'You don’t have to pay a loan on the schedule you were given. Paying a bit more can save you a lot.',
+  answer: `Extra payments lower what you owe right away, so every month after that costs less interest. On a $10,000 loan at 12%, paying $400 instead of $300 finishes it a year sooner and saves ${m('loan.saved')}.`,
+  category: 'Debt', relatedCalculator: 'loan-payoff', otherCalculators: ['mortgage', 'debt-snowball'], reviewedAt: '2026-12-26',
+  relatedGuides: ['debt-snowball-vs-avalanche', 'mortgage-amortization', '15-vs-30-year-mortgage'],
+  ogHeadline: 'What an extra $100 a month does', ogSubheadline: 'A loan paid off a year sooner.', fixtureIds: ['loan-300', 'loan-400'],
+  sections: [
+    { id: 'example', heading: 'Example: $300 or $400 a month', body: `You owe $10,000 at 12%. Interest is $100 in the first month.
 
-In this fixed-rate model, a one-time payment made earlier usually saves more interest than the same amount paid later. That’s because it lowers more of the monthly starting balances. But the tool doesn’t weigh the value of keeping cash for other needs or uses. The schedule is only one part of that bigger choice.`},
-{id:'non-amortizing',heading:'When a payment doesn’t lower the balance',body:`On a $10,000 balance at 1% a month, a $100 payment covers first-month interest exactly. If the rate and payment stay the same, principal never falls. A payment below $100 doesn’t cover all the interest. In this model, unpaid interest is added to the debt, so the balance grows. That’s called negative amortization.
+At $300 a month, $200 comes off the loan. You’re done in 41 months and pay ${m('loan.300Interest')} in interest.
 
-This kind of result isn’t a zero-month payoff. It isn’t a payoff date far in the future, either. It means the payment doesn’t pay down the debt enough under these assumptions. An extra payment can change what happens later. That’s why the full monthly ledger and the loan’s status matter.
+At $400 a month, $300 comes off the loan. You’re done in 29 months and pay ${m('loan.400Interest')}.`, exhibit: 'loan' },
+    { id: 'tell-the-lender', heading: 'Make sure the extra counts', body: `Some lenders treat extra money as an early payment for next month. That doesn’t save you much.
 
-MoneyBasis also caps a single-loan plan at 1,200 months. A debt still owed at that point is reported as past the limit, not repaid. This time limit is a different thing from a payment that can’t pay down the loan.`},
-{id:'contract-limits',heading:'Check your loan contract',body:`A real lender may use daily interest, different due dates, fees, prepayment rules or its own way of applying extra money. Money you send early might be treated as a future payment unless the servicer applies it the way you meant. The monthly model can’t know those contract rules.
+Tell them to put it toward the principal, which is the amount you still owe. Many websites have a box for this. Check your next statement to see that the balance dropped.`, sources: ['mortgage'] },
+    { id: 'one-time', heading: 'One-time extra payments', body: `A tax refund or bonus works too. The earlier you pay it, the more you save, because it cuts the interest for every month that’s left.` },
+    { id: 'first', heading: 'When to do something else first', body: `**You have no emergency savings.** Build a small cushion first. You can’t easily get the money back once it’s gone to the loan.
 
-Recasting a mortgage can change its payment after you pay down principal. Refinancing creates a new loan. This comparison keeps the current rate and base monthly payment the same. It doesn’t price those options or their fees.
+**You have a card with a higher rate.** Pay that first.
 
-A payoff month in the model is a planning date. The exact amount to close your account on a given day comes from your lender’s payoff quote. Keeping that in mind lets the two lines show how extra payments work without promising an exact result.`,sources:['housing','recast']},
-],exercise:'Enter a $10,000 balance, a 12% yearly rate and a $300 regular monthly payment. Set the one-time extra to zero. Compare no monthly extra with a $100 monthly extra. Look at the first two payments and the last one. Then try a $100 regular payment to see where payments only cover interest.',
+**Your job matches 401(k) deposits.** Get the full match before you pay extra on a low-rate loan.
+
+**Your loan charges a fee for paying early.** Most don’t, but check.` },
+    { id: 'too-small', heading: 'When a payment is too small', body: `If your payment is less than the interest, what you owe goes up instead of down. On this loan, that’s anything under $100 a month. Exactly $100 would keep you at $10,000 forever.` },
+  ],
+  tryIt: { balance: 10000, annualRatePercent: 12, monthlyPayment: 300, extraPayment: 100, oneTimeExtra: 0, startMonth: 1 },
 },
 ];

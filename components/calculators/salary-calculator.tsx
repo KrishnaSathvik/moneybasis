@@ -13,11 +13,10 @@ import { useCalculatorFlow } from "@/components/calculator/use-flow";
 import { NumberField, SelectField } from "@/components/inputs/fields";
 import { SegmentedControl } from "@/components/inputs/segmented";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
-import { getTaxYearData, type FilingStatus } from "@/data/tax";
+import { CURRENT_TAX_YEAR, getTaxYearData, supportedTaxYears, type FilingStatus } from "@/data/tax";
 import { calculateSalary } from "@/lib/calculators/salary";
 import { calculators } from "@/lib/calculators/catalog";
-import { formatMoney, formatPercent } from "@/lib/format";
-import { TAX_YEAR } from "@/lib/site";
+import { formatMoney } from "@/lib/format";
 
 const defaults = {
   annualSalary: 75000,
@@ -27,7 +26,7 @@ const defaults = {
   weeksPerYear: 52,
   filingStatus: "single" as FilingStatus,
   mode: "salary" as "salary" | "hourly",
-  taxYear: TAX_YEAR,
+  taxYear: CURRENT_TAX_YEAR,
   traditional401k: 0,
   healthInsurance: 0,
   otherPretax: 0,
@@ -66,7 +65,7 @@ export function SalaryCalculator() {
   );
   const tax = getTaxYearData(taxYear);
 
-  useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); });
+  useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); if (shared.traditional401k || shared.healthInsurance || shared.otherPretax) setShowOptional(true); });
 
   const chartModel = useMemo(() => result ? salaryChart(result) : null, [result]);
 
@@ -79,7 +78,7 @@ export function SalaryCalculator() {
             />}
       title="Salary ↔ Hourly Calculator"
       description={calculators["salary-hourly"].subtitle}
-      formTitle="Salary details"
+      formTitle="Your pay"
       inputs={
         <div className="space-y-4">
           <SegmentedControl
@@ -99,12 +98,12 @@ export function SalaryCalculator() {
             ]}
           />
           {mode === "salary" ? (
-            <NumberField id="salary" label="Annual salary" prefix="$" value={annualSalary} onChange={setAnnualSalary} />
+            <NumberField id="salary" label="Yearly salary" prefix="$" value={annualSalary} onChange={setAnnualSalary} />
           ) : (
-            <NumberField id="hourly" label="Hourly rate" prefix="$" step="0.01" value={hourlyRate} onChange={setHourlyRate} />
+            <NumberField id="hourly" label="Hourly pay" prefix="$" step="0.01" value={hourlyRate} onChange={setHourlyRate} />
           )}
-          <NumberField id="hours" label="Hours per week" value={hoursPerWeek} onChange={setHoursPerWeek} />
-          <NumberField id="weeks" label="Weeks per year" value={weeksPerYear} onChange={setWeeksPerYear} />
+          <NumberField id="hours" label="Hours a week" value={hoursPerWeek} onChange={setHoursPerWeek} />
+          <NumberField id="weeks" label="Paid weeks a year" value={weeksPerYear} onChange={setWeeksPerYear} />
           <SelectField
             id="filing"
             label="Filing status"
@@ -121,19 +120,16 @@ export function SalaryCalculator() {
             label="Tax year"
             value={String(taxYear)}
             onChange={(value) => setTaxYear(Number(value))}
-            options={[
-              { value: "2026", label: "2026" },
-              { value: "2025", label: "2025" },
-            ]}
+            options={supportedTaxYears.map((year) => ({ value: String(year), label: String(year) }))}
           />
           <button type="button" className="text-sm font-medium text-primary" onClick={() => setShowOptional((value) => !value)}>
-            {showOptional ? "Hide optional deductions" : "Optional pre-tax deductions"}
+            {showOptional ? "Hide 401(k) and health insurance" : "Add 401(k) or health insurance"}
           </button>
           {showOptional ? (
             <>
-              <NumberField id="k401" label="401(k)" prefix="$" value={traditional401k} onChange={setTraditional401k} hint="Annual traditional 401(k) contribution" />
-              <NumberField id="health" label="Health insurance" prefix="$" value={healthInsurance} onChange={setHealthInsurance} hint="Annual pre-tax premium" />
-              <NumberField id="other" label="Other pre-tax deductions" prefix="$" value={otherPretax} onChange={setOtherPretax} />
+              <NumberField id="k401" label="401(k) a year" prefix="$" value={traditional401k} onChange={setTraditional401k} hint={`The most you can put in for ${taxYear} is ${formatMoney(tax.retirement401kLimit)}, or more if you’re 50 or older.`} />
+              <NumberField id="health" label="Health insurance a year" prefix="$" value={healthInsurance} onChange={setHealthInsurance} hint="What comes out of your pay before tax." />
+              <NumberField id="other" label="Other pre-tax deductions a year" prefix="$" value={otherPretax} onChange={setOtherPretax} />
             </>
           ) : null}
           <CalculatorActions
@@ -149,33 +145,31 @@ export function SalaryCalculator() {
               setTraditional401k(defaults.traditional401k);
               setHealthInsurance(defaults.healthInsurance);
               setOtherPretax(defaults.otherPretax);
+              setShowOptional(false);
             }}
           />
         </div>
       }
       results={
         !result ? (
-          <EmptyResults slug="salary-hourly" labels={["Estimated take-home", "Gross pay", "Taxes"]} />
+          <EmptyResults slug="salary-hourly" />
         ) : (
           <>
             <HeroResult
-              label={`Estimated take-home · ${taxYear} federal`}
+              label={`Your take-home pay in ${taxYear}`}
               value={formatMoney(result.netAnnual / 12)}
               unit="/ month"
-              note="After federal income tax and employee FICA (Social Security and Medicare). State and local taxes are not included."
+              note="After federal income tax, Social Security and Medicare. State tax is not included."
               stats={[
                 mode === "salary"
-                  ? { label: "Hourly rate (before tax)", value: `$${result.hourlyRate.toFixed(2)}` }
-                  : { label: "Annual salary (before tax)", value: formatMoney(result.annualSalary) },
-                mode === "salary"
-                  ? { label: "Annual salary", value: formatMoney(result.annualSalary) }
-                  : { label: "Hourly rate", value: `$${result.hourlyRate.toFixed(2)}` },
+                  ? { label: "Hourly pay before tax", value: `$${result.hourlyRate.toFixed(2)}` }
+                  : { label: "Yearly pay before tax", value: formatMoney(result.annualSalary) },
                 { label: "Federal income tax", value: formatMoney(result.federalTax) },
                 { label: "Social Security + Medicare", value: formatMoney(result.fica) },
               ]}
             />
             <div className="period-table">
-              <p className="mb-2 text-sm font-medium">Pay by period</p>
+              <p className="mb-2 text-sm font-medium">Take-home pay</p>
               <dl className="period-metrics">
                 {result.periods.map((period) => (
                   <div key={period.period}>
@@ -185,7 +179,6 @@ export function SalaryCalculator() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-2 text-xs text-muted">Large numbers are take-home pay; smaller numbers are pay before tax.</p>
             </div>
             <InteractiveChart model={chartModel!} />
           </>
@@ -195,33 +188,20 @@ export function SalaryCalculator() {
         result ? (
           <>
             <ResultDetailSection
-              title="Pay & tax breakdown"
-              description="How gross pay becomes take-home pay. State and local taxes are not included."
+              title="Where your yearly pay goes"
             >
               <BreakdownList
                 rows={[
-                  { label: "Gross pay", value: moneyCell(result.annualSalary, false) },
-                  ...(result.pretax > 0 ? [{ label: "Pretax deductions", value: moneyCell(result.pretax, false) }] : []),
+                  { label: "Pay before tax", value: moneyCell(result.annualSalary, false) },
+                  ...(result.pretax > 0 ? [{ label: "401(k), health insurance and similar", value: moneyCell(result.pretax, false) }] : []),
                   { label: "Federal income tax", value: moneyCell(result.federalTax, false) },
                   { label: "Social Security", value: moneyCell(result.socialSecurity, false) },
-                  { label: "Medicare", value: moneyCell(result.medicare, false) },
-                  ...(result.additionalMedicare > 0 ? [{ label: "Additional Medicare", value: moneyCell(result.additionalMedicare, false) }] : []),
-                  { label: "Estimated take-home", value: moneyCell(result.netAnnual, false) },
+                  { label: "Medicare", value: moneyCell(result.medicare - result.additionalMedicare, false) },
+                  ...(result.additionalMedicare > 0 ? [{ label: "Extra Medicare for high pay", value: moneyCell(result.additionalMedicare, false) }] : []),
+                  { label: "Take-home pay", value: moneyCell(result.netAnnual, false) },
                 ]}
               />
             </ResultDetailSection>
-            <details className="rounded-2xl border border-border bg-card p-5 text-sm shadow-[var(--shadow)]">
-              <summary className="min-h-11 content-center font-semibold">Tax calculation details</summary>
-              <ul className="mt-3 space-y-2 text-muted">
-                <li>Standard deduction: {formatMoney(result.standardDeduction)}</li>
-                <li>Federal brackets: {tax.brackets[filingStatus].map((item) => `${(item.rate * 100).toFixed(0)}%`).join(", ")}</li>
-                <li>Social Security wage base: {formatMoney(tax.socialSecurityWageBase)}</li>
-                <li>Medicare rate: {formatPercent(tax.medicareRate * 100, 2)}</li>
-              </ul>
-              <p className="mt-3 text-muted">
-                MFJ assumes one worker and no spouse income. Traditional 401(k) reduces federal wages, but not FICA wages. Health insurance and other pretax entries assume qualifying cafeteria-plan deductions. Actual payroll withholding can differ.
-              </p>
-            </details>
           </>
         ) : null
       }

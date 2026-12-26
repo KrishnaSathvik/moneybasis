@@ -1,86 +1,151 @@
 import type { GuideContent } from '../types';
-import { money as m } from '../numbers';
+import { money as m, about as a, time as t, count as n } from '../numbers';
+
+const loan = { homePrice: 400000, downPayment: 80000, annualRatePercent: 6.5, termYears: 30, annualPropertyTax: 0, annualInsurance: 0, monthlyHoa: 0, monthlyPmi: 0 };
+
 export const homeGuides: GuideContent[] = [
 {
-  slug: 'mortgage-amortization', title: 'How Mortgage Amortization Works', seoTitle: 'How Mortgage Amortization Works',
-  description: 'Follow a fixed-rate mortgage from the first payment to the last, with principal, interest, escrow and yearly balance examples.',
-  summary: 'See how the same loan payment slowly shifts from interest to principal.',
-  intro: 'Your mortgage payment can stay the same every month, but what it pays for changes. As the balance falls, less of each payment goes to interest. More goes toward owning your home outright.',
-  takeaway: 'Your principal-and-interest payment can stay fixed while the split inside it changes. Taxes, insurance and other costs of owning a home are not part of that math.',
-  category: 'Home & Mortgage', relatedCalculator: 'mortgage', calculatorAssociations: ['mortgage','loan-payoff','rent-vs-buy'], reviewedAt: '2026-12-10',
-  relatedGuides: ['15-vs-30-year-mortgage','loan-prepayments','rent-vs-buy-costs'], ogHeadline: 'Where your mortgage payment goes', ogSubheadline: 'Principal, interest and the balance over time.', fixtureIds: ['mortgage'],
+  slug: 'mortgage-amortization',
+  title: 'How Your Mortgage Payment Works',
+  seoTitle: 'How a Mortgage Payment Is Split: Loan vs Interest',
+  description: 'See how much of each mortgage payment goes to interest and how much pays down the loan, with a $320,000 example from year 1 to year 30.',
+  summary: 'Why most of your early payments go to interest, and when that changes.',
+  intro: 'Your mortgage payment stays the same every month. Where the money goes does not.',
+  answer: 'In the first years, most of your payment is interest. Each month a little more goes to paying off the loan. By the last years, nearly all of it does. This is called amortization.',
+  category: 'Home & Mortgage', relatedCalculator: 'mortgage', otherCalculators: ['loan-payoff', 'rent-vs-buy'], reviewedAt: '2026-12-26',
+  relatedGuides: ['15-vs-30-year-mortgage', 'loan-prepayments', 'how-much-house-can-i-afford'],
+  ogHeadline: 'Where your mortgage payment goes', ogSubheadline: 'Mostly interest at first, mostly your loan at the end.', fixtureIds: ['mortgage'],
   sections: [
-    {id:'balance-and-payment',heading:'What you owe vs. what you pay',body:`Principal is the part of the loan you still owe. Interest is what the lender charges you to borrow it. Amortization is how your scheduled payments shrink the balance until the loan is paid off.
+    { id: 'example', heading: 'Example: a $320,000 loan at 6.5%', body: `Say you buy a $400,000 home and put $80,000 down. You borrow $320,000 for 30 years at 6.5%. Your loan payment is ${m('mortgage.payment')} a month.
 
-With a fixed-rate loan, three things set your principal-and-interest payment: the loan amount, the note rate and the number of payments. Interest is figured on the balance you still owe. The rest of the payment lowers your principal.
+In the first month, ${m('mortgage.firstInterest')} of that is interest. Only ${m('mortgage.firstPrincipal')} pays down the loan.
 
-So a big payment doesn’t always mean a big drop in debt. Interest gets paid first. Late in the loan, the same payment wipes out far more principal than it did at the start.`,sources:['mortgage']},
-    {id:'rate-and-timing',heading:'Use the note rate, and know the timing',body:`The note rate is the rate in your loan contract, and it sets your interest. APR is a wider measure of borrowing cost that also counts certain fees. Using APR instead can give you the wrong payment, so MoneyBasis asks for the yearly note rate.
+Over 30 years you pay about ${a('mortgage.totalInterest')} in interest, on top of the $320,000 you borrowed.`, exhibit: 'mortgage' },
+    { id: 'why', heading: 'Why it works this way', body: `Interest is charged on what you still owe. At the start you owe the most, so the interest is highest.
 
-The calculator divides that rate by 12. Each month, it charges interest on the starting balance, then subtracts the payment at month end. Real statements can differ because of dates, rounding, escrow changes or loan terms. This is a planning schedule, not a payoff quote.
+Your payment covers that month’s interest first. Whatever is left lowers the loan. Next month you owe a little less, so the interest is a little less, and a bit more goes to the loan. This repeats until you owe nothing.`, sources: ['mortgage'] },
+    { id: 'housing-cost', heading: 'What else is in the bill', body: `Your lender often collects property tax and home insurance along with the loan payment, then pays those bills for you. That money doesn’t lower your loan.
 
-At a 0% rate, there is no interest. The payment is just the loan amount divided by the number of monthly payments. If your down payment equals the price, there is no loan at all. You still pay property taxes, insurance and upkeep.`,sources:['apr']},
-    {id:'example',heading:'Example: a $320,000 loan at 6.5%',body:`Say you buy a $400,000 home with $80,000 down. Your loan is $320,000 at a fixed 6.5% note rate. The term is 30 years, or 360 monthly payments. Your principal-and-interest payment is ${m('mortgage.payment')}, rounded to the cent.
+If you put down less than 20%, you may also pay PMI. That’s insurance that protects the lender, not you.
 
-In month one, interest is $320,000 × 0.065 ÷ 12 = ${m('mortgage.firstInterest')}. The rest of the unrounded payment, ${m('mortgage.firstPrincipal')}, goes to principal. The next month starts with a smaller balance, so its interest is smaller too. This shift happens on its own, with no extra payment.
+So even with a fixed rate, your total bill can go up when taxes or insurance go up.`, sources: ['housing', 'pmi'] },
+    { id: 'changing-the-loan', heading: 'How to pay less interest', body: `**Pay extra.** Anything above your normal payment can go straight to the loan. Ask your lender to put it toward the principal, which is the amount you still owe.
 
-The yearly snapshots below show the payments made in each chosen year. Each balance is what’s left after that year’s last payment. Over the full term, you’d pay ${m('mortgage.totalInterest')} in interest under these assumptions. Cells are rounded to cents, so adding them by hand can be off slightly.`,exhibits:['mortgage']},
-    {id:'housing-cost',heading:'Escrow and other costs are separate',body:`An escrow account collects money for bills like property taxes and homeowners insurance. That money does not pay down your loan. If those bills change, the total your servicer collects changes too.
+**Pick a shorter loan.** A 15-year loan has a higher payment but far less interest.
 
-For example, $4,800 a year in property tax and $2,400 a year in insurance add $600 a month. Add $100 a month in HOA dues and $50 in PMI, and the example’s monthly cost is ${m('mortgage.totalCost')}. HOA dues may be paid on their own, not through the servicer. Maintenance is a cost too, but it isn’t in this estimate.
+**Refinance.** If rates drop, a new loan at a lower rate can cut your interest. It comes with fees, so check how long it takes to earn them back.
 
-Private mortgage insurance (PMI) protects the lender against certain losses. It doesn’t pay your mortgage for you. Its cost, and when it can be canceled, depend on your loan. MoneyBasis includes the monthly PMI you enter. It doesn’t work out when PMI can end.`,sources:['housing','pmi']},
-    {id:'changing-the-loan',heading:'Extra payments, recasting and refinancing',body:`Paying extra toward principal lowers the balance sooner. If your regular payment stays the same, the loan can end earlier and cost less interest. But sending extra money doesn’t mean the lender will lower your required payment. Your loan contract and payment instructions decide how it’s applied.
+**Ask about a recast.** Some lenders will lower your monthly payment after you pay off a large chunk. Your rate stays the same.`, sources: ['recast'] },
+    { id: 'rate-or-apr', heading: 'Rate or APR?', body: `Lenders show you two numbers. The interest rate sets your monthly payment. The APR also includes some of the loan’s fees, so it’s usually a bit higher.
 
-A recast usually resets your payments over the rest of the term after you pay down principal. Your rate stays the same. Whether you can recast, the minimum paydown and the fees depend on the lender. A refinance replaces your loan with a new one, with its own rate, term and closing costs. Adding an extra payment to this schedule models neither one.
-
-A shorter term changes both the payment and the total interest. To see the term’s effect alone, keep the loan amount and note rate the same while you compare terms. Real offers may have different rates, so this explains the math, not what loan you can get.`,sources:['housing','recast']},
-    {id:'reading-the-schedule',heading:'How to read the schedule',body:`The principal column shows how much debt you paid off. The interest column shows what borrowing cost you in that period. A year-end balance is what you still owe. It isn’t another yearly cost, so don’t add it to the payments.
-
-The schedule assumes a fixed rate, on-time monthly payments and no changes to the loan. It leaves out tax breaks, selling costs, what your money could earn elsewhere and future changes in home costs. Those matter for housing choices, but they don’t change the math shown here.`},
+Use the interest rate when you work out your payment. Use the APR to compare offers from different lenders.`, sources: ['apr'] },
   ],
-  exercise: 'Enter a $400,000 price, $80,000 down, a 6.5% note rate and a 30-year term. Leave taxes, insurance, HOA and PMI at zero to match the schedule. Compare the first payment with year 20. Then change only the term to 15 years. Last, add your own estimates for the other costs of owning.',
+  tryIt: loan,
 },
 {
-  slug:'rent-vs-buy-costs',title:'Rent vs Buy: Compare Cash Costs, Equity and Opportunity Cost',seoTitle:'Rent vs Buy: Cash Costs, Equity and Opportunity Cost',
-  description:'See how MoneyBasis compares renting and buying with equal resources, including both investment portfolios, mortgage payoff and selling costs.',
-  summary:'Follow the same starting money and monthly budget down two housing paths.',
-  intro:'Rent and a mortgage payment don’t buy the same thing. A fair comparison tracks cash costs, debt left, home equity and investments on both paths.',
-  takeaway:'MoneyBasis gives both paths the same starting money and the same monthly budget. Whichever path spends less on housing invests the difference. That includes the owner once the mortgage is paid off.',
-  category:'Home & Mortgage',relatedCalculator:'rent-vs-buy',calculatorAssociations:['rent-vs-buy','mortgage','net-worth'],reviewedAt:'2026-12-10',relatedGuides:['how-much-house-can-i-afford','mortgage-amortization','net-worth'],ogHeadline:'Rent, buy and the money between',ogSubheadline:'Cash costs, equity and two investment portfolios.',fixtureIds:['rent-buy-1','rent-buy-10','rent-buy-11','rent-buy-cheaper-owner','rent-buy-cheaper-renter'],
-  sections:[
-    {id:'same-resources',heading:'Give both paths the same money',body:`The buying path spends cash on a down payment and closing costs. The renting path starts with that same amount invested. Otherwise, one side would have more money before either paid a housing bill.
+  slug: 'rent-vs-buy-costs',
+  title: 'Rent vs Buy: Which Costs Less?',
+  seoTitle: 'Rent vs Buy: Which Costs Less Over Time?',
+  description: 'Compare renting and buying a $400,000 home over 3, 10 and 30 years, including the down payment, repairs, selling fees and what your savings could earn instead.',
+  summary: 'Buying isn’t always cheaper. How long you stay and what rent costs decide it.',
+  intro: 'Comparing rent with a mortgage payment misses most of the picture. Owning has more costs, but it also leaves you with a home.',
+  answer: 'Buying tends to win when you stay for many years and rent is high for homes like yours. Renting tends to win when you might move soon, or when rent is much less than the full cost of owning.',
+  category: 'Home & Mortgage', relatedCalculator: 'rent-vs-buy', otherCalculators: ['mortgage', 'net-worth'], reviewedAt: '2026-12-26',
+  relatedGuides: ['how-much-house-can-i-afford', 'mortgage-amortization', 'net-worth'],
+  ogHeadline: 'Rent or buy?', ogSubheadline: 'It depends on your rent and how long you stay.',
+  fixtureIds: ['rent-real-3', 'rent-real-5', 'rent-real-10', 'rent-real-20', 'rent-real-30', 'rent-real-2800'],
+  sections: [
+    { id: 'full-cost', heading: 'The full cost of owning', body: `The mortgage is only part of it. Owners also pay property tax, home insurance and repairs. There are fees when you buy, and bigger ones when you sell.
 
-A down payment turns cash into home equity. It isn’t used up the way a closing fee is. In this model, closing costs lower the buyer’s starting position. The renter’s money earns the return you choose, which can be positive, zero or negative.
+Some of your mortgage payment does come back to you. It pays down the loan, so you own more of the home. Tax, insurance, repairs and interest don’t come back.
 
-Each month, both paths get a shared budget equal to the larger of the two housing costs. The side that spends less invests the difference, after that month’s growth. It’s for comparison only. It doesn’t mean a household can afford either amount.`},
-    {id:'two-paths',heading:'Follow the two paths',body:`BUY: starting cash → down payment plus closing costs → home equity. Monthly budget → mortgage payment plus property tax, homeowners insurance and maintenance → anything left goes into the owner’s investments.
+Renters pay rent and a little for renters insurance. They also keep their down payment, and can save or invest it.`, sources: ['housing'] },
+    { id: 'example', heading: 'Example: a $400,000 home or $2,200 rent', body: `You could buy a $400,000 home with 20% down at 7.21%. The loan is ${m('rent.mortgage')} a month. With tax, insurance and repairs, owning costs about ${m('rent.own')} a month at first.
 
-RENT + INVEST: the same starting cash → the renter’s investments. The same monthly budget → rent plus renters insurance → anything left goes into those investments.
+Or you could rent for $2,200, invest the down payment, and invest what you save each month.
 
-At the end date, the buyer’s net position is home value minus the mortgage left, plus the owner’s investments. The renter’s net position is the renter’s investments. These are estimates, not scores for your life. Location, flexibility, moving plans, repairs and the value of living in a certain home are outside the math.`,exhibits:['rent-buy']},
-    {id:'example',heading:'Example: zero rates show the bookkeeping',body:`Take a $120,000 home with 20% down ($24,000). The $96,000 mortgage is repaid over ten years at zero interest. Rent is $800 a month. For this teaching example only, set everything else to zero: closing costs, property taxes, both insurance inputs, maintenance, appreciation, rent growth and investment returns. This is not a real market scenario.
+With these numbers, renting stays ahead the whole time. After 10 years the renter has about ${a('rent.rent10')} and the owner has about ${a('rent.buy10')} after selling.
 
-Both paths start with $24,000: equity for the buyer, investments for the renter. For ten years, both spend $800 a month, and every mortgage dollar pays down principal. After one year, buyer equity is $33,600 and the renter still has $24,000. After ten years, the loan is paid off and buyer equity is $120,000.
+Now change one thing. If rent were $2,800 instead, buying would get ahead in about year ${n('rent.ahead2800')}.`, exhibit: 'rent-buy' },
+    { id: 'what-we-assumed', heading: 'What the example assumes', body: `The home goes up 3% a year, rent goes up 3.5% a year, and investments grow 7% a year. Buying costs 3% of the price in fees, and selling costs 6%.
 
-In year eleven, the owner has no mortgage payment. The renter still pays $800 a month, so the owner invests that same $800. The owner’s investments reach $9,600, and the buyer’s net position reaches $129,600. The renter still has $24,000.
+Nobody knows the real numbers ahead of time. Small changes can flip the answer, so try your own.
 
-It works both ways before payoff. If rent is $1,000, the owner invests $200 a month and ends year one at $36,000. If rent is $400, the renter invests $400 a month and ends year one at $28,800, while buyer equity is $33,600. These are separate test cases. All other inputs stay at zero.`},
-    {id:'costs-and-equity',heading:'Principal is spending that builds equity',body:`Mortgage principal uses up monthly cash, but it also lowers your debt. Property tax, insurance and maintenance are other costs of owning, and they don’t build matching equity. A repair can keep a home livable without raising its sale price dollar for dollar.
+The example also assumes the renter really does invest the money they save. If you’d spend it instead, buying looks better, because a mortgage makes you save.`, sources: ['fees'] },
+    { id: 'what-decides-it', heading: 'What changes the answer most', body: `**How long you stay.** Fees for buying and selling are large. A short stay gives you little time to make them back.
 
-The calculator counts the ownership costs and renters insurance you enter. It also subtracts your selling-cost percentage from the buyer’s position. It leaves out HOA dues, PMI, income taxes and moving costs. The mortgage calculator has some different cost fields, and this comparison doesn’t automatically include them.
+**Rent near you.** Compare homes of the same size in the same area. If renting a similar home costs close to owning it, buying looks better.
 
-Equity is home value minus mortgage debt. Getting at it may mean selling or borrowing, which takes time, approval and money. So wealth tied up in a home isn’t cash for groceries or a surprise bill.`,sources:['housing']},
-    {id:'growth-assumptions',heading:'Growth rates apply to different things',body:`Home value grows at an effective yearly rate. Rent goes up once a year. In this simple model, property tax, homeowners insurance and maintenance also rise yearly at the home-appreciation rate. They have no inflation settings of their own.
+**The mortgage rate.** A lower rate cuts the biggest monthly cost.
 
-Investments use the yearly nominal rate divided by 12, compounded monthly in both portfolios. Home value uses a different method, so the same percentage in both fields won’t grow the same way.
+Some things aren’t about money, like being free to move or being able to paint the walls. Those count too.` },
+  ],
+  tryIt: { homePrice: 400000, downPaymentPercent: 20, mortgageRatePercent: 7.21, loanTermYears: 30, annualPropertyTax: 4800, annualInsurance: 2000, annualMaintenance: 4000, closingCostPercent: 3, sellingCostPercent: 6, appreciationPercent: 3, monthlyRent: 2200, rentIncreasePercent: 3.5, monthlyRenterInsurance: 20, investmentReturnPercent: 7, yearsToStay: 10 },
+},
+{
+  slug: 'how-much-house-can-i-afford',
+  title: 'How Much House Can I Afford?',
+  seoTitle: 'How Much House Can I Afford? A Simple Way to Work It Out',
+  description: 'Start from a monthly payment you can live with, add tax, insurance and PMI, then find the home price that fits. With an example at three prices.',
+  summary: 'Start with a monthly payment you can live with, then work back to a price.',
+  intro: 'A lender will tell you how much you can borrow. That’s not the same as how much you can comfortably pay.',
+  answer: 'Pick the monthly amount you can pay first. A common rule keeps the full housing cost under 28% of your pay before tax. Then find the price where the loan, property tax, insurance and PMI add up to that.',
+  category: 'Home & Mortgage', relatedCalculator: 'mortgage', otherCalculators: ['budget', 'rent-vs-buy'], reviewedAt: '2026-12-26',
+  relatedGuides: ['15-vs-30-year-mortgage', 'rent-vs-buy-costs', 'mortgage-amortization'],
+  ogHeadline: 'Start with the monthly cost, not the price', ogSubheadline: 'What three home prices really cost each month.',
+  fixtureIds: ['afford-300', 'afford-350', 'afford-400'],
+  sections: [
+    { id: 'monthly-first', heading: 'Start with a monthly number', body: `Look at your take-home pay and your other bills. Decide how much you can put toward housing and still save a little and handle a surprise.
 
-Real costs don’t have to follow home prices, and returns don’t arrive smoothly. Steady rates are scenario settings, not market averages. Trying a few labeled scenarios can show which inputs drive the result. It can’t tell you how likely each one is.`},
-    {id:'horizon-and-crossover',heading:'Time matters, and the lead can flip',body:`Closing costs come near the start. Mortgage paydown, investment growth and ongoing costs build up over time. So how long you stay changes the result. You can’t multiply a one-year result by ten to get a ten-year one.
+The 28% rule gives you a first guess. It doesn’t know about your child care, car loan or student debt, so your own budget is the better test.` },
+    { id: 'example', heading: 'Example: a $10,000 a month household', body: `This household earns $10,000 a month before tax. The 28% rule points to about ${m('afford.cap')} a month for housing. They have 10% to put down, and the rate is 6.5% for 30 years.
 
-MoneyBasis shows the first point it checks where the buyer’s position meets or beats the renter’s. A tie counts. That crossover may not last. Later cash flows, the end of mortgage payments, shifting costs and different growth rates can flip it back.
+The $350,000 home fits, at ${m('afford.total350')} a month. The $400,000 home doesn’t. Its loan payment alone would fit, but tax, insurance and PMI add another $700.`, exhibit: 'afford' },
+    { id: 'full-cost', heading: 'What to add to the loan payment', body: `**Property tax.** It varies a lot from place to place. Look up the real bill for the home you’re looking at. The example uses 1.2% of the price a year.
 
-Because the buyer’s position subtracts your selling-cost percentage, it’s close to sale proceeds plus investments. Moving costs are still left out, and so are tax deductions and capital-gains tax. Keep those limits in view.`},
-  ],exercise:'Rebuild the zero-rate example: a $120,000 price, 20% down, a ten-year term and $800 rent. Set every cost and growth input to zero, including selling costs. Compare stays of 1, 10 and 11 years. Then change only rent to $1,000 or $400 for a one-year comparison, and see which portfolio gets the monthly difference. Last, swap in your own estimates.',
+**Home insurance.** Get a quote before you buy. The example uses $1,800 a year.
+
+**PMI.** You’ll usually pay this if you put down less than 20%. The example uses 0.5% of the loan a year.
+
+**HOA dues and repairs.** These aren’t in the example. If the home has an HOA, add it. Set some money aside for repairs too.`, sources: ['housing', 'pmi'] },
+    { id: 'levers', heading: 'How to afford a bit more', body: `**Put more down.** You borrow less, and at 20% you usually skip PMI. Don’t empty your savings to get there, because you’ll still need money for emergencies.
+
+**Get a better rate.** Compare a few lenders. Even half a percent changes the payment.
+
+**Look where taxes are lower.** The same price can cost hundreds less a month in another town.` },
+    { id: 'up-front', heading: 'Don’t forget the up-front costs', body: `The down payment isn’t all you pay on day one. Closing costs are often 2% to 5% of the price. Moving and furniture come on top of that.` },
+  ],
+  tryIt: { homePrice: 350000, downPayment: 35000, annualRatePercent: 6.5, termYears: 30, annualPropertyTax: 4200, annualInsurance: 1800, monthlyHoa: 0, monthlyPmi: 131.25 },
+},
+{
+  slug: '15-vs-30-year-mortgage',
+  title: '15-Year vs 30-Year Mortgage',
+  seoTitle: '15-Year vs 30-Year Mortgage: Payment and Interest Compared',
+  description: 'Compare a 15-year and a 30-year mortgage on the same $320,000 loan: the monthly payment, the total interest, and what happens if you pay a 30-year loan faster.',
+  summary: 'Pay more each month and save a lot of interest, or keep the payment low.',
+  intro: 'Both loans get you the same home. One asks for more money each month. The other costs far more in the end.',
+  answer: 'A 15-year loan costs much less in total but has a higher payment you must make every month. A 30-year loan is easier on your budget. You can also take the 30-year loan and pay extra when you’re able to.',
+  category: 'Home & Mortgage', relatedCalculator: 'mortgage', otherCalculators: ['loan-payoff'], reviewedAt: '2026-12-26',
+  relatedGuides: ['how-much-house-can-i-afford', 'mortgage-amortization', 'loan-prepayments'],
+  ogHeadline: 'Half the time, far less interest', ogSubheadline: 'One $320,000 loan, three ways to pay it off.',
+  fixtureIds: ['mortgage', 'term-15', 'term-30-extra'],
+  sections: [
+    { id: 'example', heading: 'Example: a $320,000 loan', body: `Say the 30-year loan is 6.5% and the 15-year loan is 5.75%. Shorter loans usually come with a lower rate.
+
+The 15-year payment is about $635 higher each month. In return, you save about $250,000 in interest and you’re done 15 years sooner.`, exhibit: 'term' },
+    { id: 'why', heading: 'Why the 15-year loan costs so much less', body: `You pay interest on what you still owe. With a bigger payment, the balance drops faster, so there’s less to charge interest on. The lower rate helps too.
+
+After 10 years, the 30-year loan in this example still has about $271,000 left. The 15-year loan has about $138,000 left.`, sources: ['mortgage'] },
+    { id: 'middle-option', heading: 'The middle option: pay a 30-year loan faster', body: `Take the 30-year loan, but pay the 15-year amount. In this example you’d be done in ${t('term.months30x')} and pay about ${a('term.int30x')} in interest.
+
+That’s more than the real 15-year loan, because the rate is higher. But if money gets tight, you can drop back to the lower payment. With a 15-year loan you can’t.
+
+Ask your lender two things first. Does extra money go to the principal? Is there a fee for paying early?`, sources: ['recast'] },
+    { id: 'choosing', heading: 'Which one fits you?', body: `The two loans suit different situations.`, compare: [
+      { title: '15 years may fit if', points: ['The higher payment still leaves room to save', 'Your income is steady', 'You want the home paid off soon'] },
+      { title: '30 years may fit if', points: ['The higher payment would be a stretch', 'Your income goes up and down', 'You have credit card debt to pay off first'] },
+    ] },
+  ],
+  tryIt: { ...loan, annualRatePercent: 5.75, termYears: 15 },
 },
 ];

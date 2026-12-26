@@ -18,4 +18,11 @@ export type ChartView = {
   points: ChartPoint[];
   markers?: ChartMarker[];
 };
-export type ChartModel = { title: string; summary: string; views: ChartView[] };
+export type ChartModel = {
+  title: string;
+  /** Read out by screen readers. */
+  summary: string;
+  /** Shown under the title when the chart needs a word of help. */
+  note?: string;
+  views: ChartView[];
+};

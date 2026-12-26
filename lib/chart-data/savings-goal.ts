@@ -14,19 +14,20 @@ export function savingsChart(result: SavingsGoalResult): ChartModel {
   const growth = last.value - initial - deposited;
   const mixPositive = last.value > 0 && deposited >= 0 && growth >= 0;
   return {
-    title: "Progress toward your goal",
-    summary: `From ${money(initial)} today to ${money(last.value)} at the selected target. The dashed line is your ${money(result.series[0].goal)} goal.`,
+    title: "Getting to your goal",
+    summary: `The dashed line is your ${money(result.series[0].goal)} goal.`,
+    note: `The dashed line is your ${money(result.series[0].goal)} goal.`,
     views: [
       {
         id: "savings",
-        label: "Balance vs goal",
+        label: "Over time",
         kind: "line",
         columns: [
-          { label: "Savings balance", tone: "primary" },
+          { label: "Your savings", tone: "primary" },
           { label: "Goal", tone: "neutral", dashed: true },
-          { label: "Existing savings", plot: false },
-          { label: "New deposits", plot: false },
-          { label: "Modeled growth", plot: false },
+          { label: "Already saved", plot: false },
+          { label: "You added", plot: false },
+          { label: "Interest and growth", plot: false },
         ],
         points: points.map((point) => {
           const deposits = result.monthlyRequired * Math.round(point.year * 12);
@@ -49,14 +50,14 @@ export function savingsChart(result: SavingsGoalResult): ChartModel {
       ...(mixPositive
         ? [{
             id: "mix",
-            label: "Contribution mix",
+            label: "What it’s made of",
             kind: "donut" as const,
-            centerLabel: "Balance",
-            columns: [{ label: "Amount" }, { label: "% of ending balance", format: "percent" as const, plot: false }],
+            centerLabel: "Total",
+            columns: [{ label: "Amount" }, { label: "Share of total", format: "percent" as const, plot: false }],
             points: [
-              { label: "Existing savings", values: [initial, percent(initial, last.value)] },
-              { label: "New deposits", values: [deposited, percent(deposited, last.value)] },
-              { label: "Modeled growth", values: [growth, percent(growth, last.value)] },
+              { label: "Already saved", values: [initial, percent(initial, last.value)] },
+              { label: "You added", values: [deposited, percent(deposited, last.value)] },
+              { label: "Interest and growth", values: [growth, percent(growth, last.value)] },
             ].filter((point) => (point.values[0] ?? 0) > 0),
           }]
         : []),

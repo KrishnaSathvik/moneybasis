@@ -4,7 +4,7 @@ import { Share2 } from "lucide-react";
 import { modelForSlug, validatePayload } from "@/lib/validation/index";
 import { encodeSharePayload } from "@/lib/persistence";
 
-/** Fired by "Reset to defaults" so open panels return to a clean state. */
+/** Fired by "Reset" so open panels return to a clean state. */
 export const CALCULATOR_RESET_EVENT = "moneybasis-reset";
 
 export function ShareBar({ slug, payload }: { slug: string; payload: unknown }) {
@@ -31,17 +31,17 @@ export function ShareBar({ slug, payload }: { slug: string; payload: unknown }) 
   return <details ref={panel} className="share-action relative" onKeyDown={e => { if (e.key === "Escape" && e.currentTarget.open) { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
     <summary className="flex min-h-11 list-none items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium"><Share2 size={16} aria-hidden="true"/>Share</summary>
     <div className="share-popover absolute right-0 z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-5 shadow-lg">
-      <p className="whitespace-nowrap font-semibold">Share this calculation</p>
+      <p className="whitespace-nowrap font-semibold">Share</p>
       <fieldset className="mt-3"><legend className="sr-only">Link contents</legend>
-        {[false,true].map(include=><label key={String(include)} className="flex min-h-11 items-center gap-2 whitespace-nowrap text-sm"><input type="radio" name={id} checked={includeNumbers===include} onChange={()=>{setIncludeNumbers(include);setMessage("");}}/>{include ? "Include my current inputs" : "Share calculator only"}</label>)}
+        {[false,true].map(include=><label key={String(include)} className="flex min-h-11 items-center gap-2 whitespace-nowrap text-sm"><input type="radio" name={id} checked={includeNumbers===include} onChange={()=>{setIncludeNumbers(include);setMessage("");}}/>{include ? "Include my numbers" : "Just the calculator"}</label>)}
       </fieldset>
-      {includeNumbers && <p className="mt-2 text-xs leading-5 text-muted">Anyone with this link can read the included inputs.</p>}
+      {includeNumbers && <p className="mt-2 text-xs leading-5 text-muted">Anyone with the link can see your numbers.</p>}
       <button type="button" className="mt-4 min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-inverse" onClick={async()=>{
         const url = new URL(`/calculators/${slug}`,window.location.origin);
-        if (includeNumbers && !validatePayload(modelForSlug[slug], payload).valid) { setMessage("Fix the highlighted inputs before sharing them."); return; }
+        if (includeNumbers && !validatePayload(modelForSlug[slug], payload).valid) { setMessage("Fix the highlighted boxes first."); return; }
         if(includeNumbers) url.searchParams.set("share",encodeSharePayload(payload));
         try { await navigator.clipboard.writeText(url.toString()); setMessage("Link copied"); }
-        catch { setMessage("Copy failed. Please allow clipboard access and try again."); }
+        catch { setMessage("Couldn’t copy the link. Your browser may be blocking it."); }
       }}>Copy link</button><p role="status" className="mt-2 text-xs leading-5 text-muted">{message}</p>
     </div>
   </details>;

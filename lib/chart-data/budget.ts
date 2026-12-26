@@ -4,14 +4,15 @@ import { composition, money, percent } from "./helpers";
 
 export function budgetChart(result: BudgetResult): ChartModel {
   const income = result.expenses + result.surplus;
-  const view = composition(result.chartItems, result.expenses, "expenses");
+  const view = composition(result.chartItems, result.expenses, "spending");
+  view.label = "Chart";
   view.centerLabel = "Expenses";
-  view.columns.push({ label: "% of income", format: "percent", plot: false });
+  view.columns.push({ label: "Share of income", format: "percent", plot: false });
   view.points.forEach((point) => point.values.push(percent(point.values[0]!, income)));
   const categories: ChartView = {
     ...view,
     id: "categories",
-    label: "All categories",
+    label: "List",
     kind: "horizontal",
     centerLabel: undefined,
     points: result.chartItems.map((item) => ({
@@ -20,8 +21,8 @@ export function budgetChart(result: BudgetResult): ChartModel {
     })),
   };
   return {
-    title: "Spending breakdown",
-    summary: `${money(result.expenses)} total expenses. ${result.surplus < 0 ? `Expenses exceed income by ${money(-result.surplus)}.` : `${money(result.surplus)} left over.`}`,
+    title: "Where your money goes",
+    summary: `You spend ${money(result.expenses)} a month. ${result.surplus < 0 ? `That’s ${money(-result.surplus)} more than you bring in.` : `${money(result.surplus)} is left over.`}`,
     views: [view, categories],
   };
 }

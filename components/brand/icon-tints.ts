@@ -10,5 +10,6 @@ export const calculatorTints: Record<CalculatorSlug, string> = {
   budget: "tint-budget",
   "salary-hourly": "tint-salary",
   "loan-payoff": "tint-loan",
+  "credit-card-payoff": "tint-comparison",
   "debt-snowball": "tint-debt",
 };

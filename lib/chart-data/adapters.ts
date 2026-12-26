@@ -1,5 +1,6 @@
 export { budgetChart } from "./budget";
 export { investmentChart } from "./compound-interest";
+export { creditCardChart } from "./credit-card-payoff";
 export { debtChart } from "./debt";
 export { loanChart } from "./loan-payoff";
 export { mortgageChart } from "./mortgage";

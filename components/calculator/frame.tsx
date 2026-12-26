@@ -29,13 +29,13 @@ export function CalculatorActions({
       <button
         type="button"
         onClick={() => {
-          if (confirmReset && !window.confirm("Reset calculator to its default values?")) return;
+          if (confirmReset && !window.confirm("Clear your numbers and go back to the example?")) return;
           onReset();
           window.dispatchEvent(new Event(CALCULATOR_RESET_EVENT));
         }}
         className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-surface"
       >
-        Reset to defaults
+        Reset
       </button>
     </div>
   );
@@ -83,7 +83,7 @@ export function CalculatorFrame({
         </p>
         <div className="mt-5 flex flex-wrap gap-5 text-sm text-muted">
           <span className="inline-flex items-center gap-2">
-            <LockKeyhole size={15} aria-hidden="true" /> Runs in your browser
+            <LockKeyhole size={15} aria-hidden="true" /> Your numbers stay on your device
           </span>
         </div>
       </header>
@@ -92,7 +92,7 @@ export function CalculatorFrame({
         id="results"
         className="calculator-product"
         role="region"
-        aria-label="Calculation results"
+        aria-label="Calculator"
       >
         <div className="calculator-workspace">
         <section className="calculator-form">
@@ -102,7 +102,7 @@ export function CalculatorFrame({
           ) : null}
           <div className="mt-6">{inputs}</div>
         </section>
-        <section className="calculator-summary" tabIndex={-1} aria-label="Results summary">
+        <section className="calculator-summary" tabIndex={-1} aria-label="Results">
           {results}
         </section>
         </div>

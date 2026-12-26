@@ -18,12 +18,12 @@ test('unknown calculator and guide URLs are real 404s, not the homepage', async 
 
 test('loan payoff never-payoff state shows guidance, not a 100-year interest total', async ({ page }) => {
   await page.goto('/calculators/loan-payoff');
-  await setField(page, 'Current loan balance', '25000');
+  await setField(page, 'What you still owe', '25000');
   await setField(page, 'Interest rate', '8');
-  await setField(page, 'Current monthly payment', '100');
-  await setField(page, 'Extra monthly payment', '0');
+  await setField(page, 'Monthly payment', '100');
+  await setField(page, 'Extra each month', '0');
   const product = page.locator('.calculator-product');
-  await expect(product).toContainText('Pay more than $167 a month');
+  await expect(product).toContainText('Interest adds $167 a month');
   await expect(product).toContainText('Keeps growing');
   await expect(product).not.toContainText(/\$\d{1,3},\d{3},\d{3}/);
   await expect(page.locator('.calculator-form')).toContainText('Less than the $167 of interest charged each month');
@@ -56,7 +56,7 @@ test('share panel fits its content and Reset returns it to a clean state', async
   expect((await title.boundingBox())!.height).toBeLessThan(30);
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(panel.getByRole('status')).toHaveText('Link copied');
-  await page.getByRole('button', { name: 'Reset to defaults' }).click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.locator('details.share-action')).not.toHaveAttribute('open', '');
   await page.getByText('Share', { exact: true }).click();
   await expect(panel.getByRole('status')).toHaveText('');
@@ -70,10 +70,10 @@ test('switching salary and hourly modes keeps gross and take-home unchanged', as
   const before = await figures();
   expect(before).toEqual(expect.arrayContaining(['$75,000', '$36.06']));
   await page.getByText('Hourly → Salary').click();
-  await expect(page.getByLabel('Hourly rate', { exact: true })).toHaveValue('36.06');
+  await expect(page.getByLabel('Hourly pay', { exact: true })).toHaveValue('36.06');
   expect(await figures()).toEqual(before);
   await page.getByText('Salary → Hourly').click();
-  await expect(page.getByLabel('Annual salary', { exact: true })).toHaveValue('75,000');
+  await expect(page.getByLabel('Yearly salary', { exact: true })).toHaveValue('75,000');
   expect(await figures()).toEqual(before);
 });
 
@@ -82,7 +82,7 @@ test('screen-reader text keeps its spaces', async ({ page }) => {
   const footer = await page.locator('footer').ariaSnapshot();
   expect(footer).toMatch(/© \d{4} MoneyBasis\./);
   const results = await page.locator('.calculator-summary').ariaSnapshot();
-  expect(results).toMatch(/After \d+ years/);
+  expect(results).toMatch(/after \d+ years/);
   expect(results).not.toMatch(/Ahead\b.*Ahead/);
   await page.goto('/guides');
   expect(await page.locator('main').ariaSnapshot()).toMatch(/· \d+ min read/);

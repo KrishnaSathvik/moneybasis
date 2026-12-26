@@ -84,7 +84,6 @@ export function HeroResult({
 export function EmptyResults({
   slug = "compound-interest",
 }: {
-  labels?: string[];
   slug?: CalculatorSlug;
 }) {
   const Icon = calculatorIcons[slug];
@@ -92,17 +91,17 @@ export function EmptyResults({
   return (
     <div className="empty-results rounded-2xl border border-border bg-card p-6 sm:p-8" role="status">
       <span className={`icon-chip ${calculatorTints[slug]}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
-      <p className="mt-5 text-xl font-semibold">Check your inputs</p>
+      <p className="mt-5 text-xl font-semibold">Check your numbers</p>
       <p className="mt-3 max-w-md text-sm leading-7 text-muted">
         {errors.length
-          ? "Fix the fields below and your estimate will update automatically."
-          : "One or more fields need a valid value. Your estimate will update once they’re fixed."}
+          ? "Fix these and your result will show up here."
+          : "Something is missing. Fill in every box and your result will show up here."}
       </p>
       {errors.length ? (
         <ul role="alert" className="mt-4 space-y-1.5 text-sm text-negative">
           {errors.map((error) => (
             <li key={`${error.field}-${error.message}`}>
-              <span className="font-medium">{error.label ?? "An input"}:</span> {error.message}
+              <span className="font-medium">{error.label ?? "One of the boxes"}:</span> {error.message}
             </li>
           ))}
         </ul>

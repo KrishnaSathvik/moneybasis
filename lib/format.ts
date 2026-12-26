@@ -21,15 +21,6 @@ export function formatPercent(value: number | null, digits = 1) {
   return `${value.toFixed(digits)}%`;
 }
 
-export function formatDurationMonths(months: number) {
-  if (!Number.isFinite(months) || months > 700) return "50+ yrs";
-  const years = Math.floor(months / 12);
-  const remaining = Math.round(months % 12);
-  if (years > 0 && remaining > 0) return `${years}y ${remaining}m`;
-  if (years > 0) return `${years} yr${years > 1 ? "s" : ""}`;
-  return `${remaining} mo`;
-}
-
 export function formatDurationLong(months: number) {
   if (!Number.isFinite(months) || months > 700) return "50+ years";
   const years = Math.floor(months / 12);

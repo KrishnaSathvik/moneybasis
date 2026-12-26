@@ -70,7 +70,7 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Find your calculator" })).toHaveCount(0);
   await expect(page.locator("[data-page-hero]").getByRole("link")).toHaveCount(0);
   await expect(page.locator(".trust-grid")).toHaveCount(0);
-  await expect(page.locator("#tools .tools-grid > a")).toHaveCount(10);
+  await expect(page.locator("#tools .tools-grid > a")).toHaveCount(11);
   const button = page.locator("#tools .tools-grid > a").first();
   expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await canvasColor(page))).toBeGreaterThanOrEqual(4.5);
 

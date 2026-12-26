@@ -80,18 +80,17 @@ export function DebtSnowballCalculator() {
       title="Debt Snowball Calculator"
       description={calculators["debt-snowball"].subtitle}
       formTitle="Your debts"
-      formNote="Compare repayment methods with the same monthly budget."
       inputs={
         <div className="space-y-4">
           <NumberField
             id="budget"
-            label="Total amount available each month"
+            label="What you can pay each month"
             prefix="$"
             value={monthlyBudget}
             onChange={(next) => update({ ...value, monthlyBudget: next })}
           />
           <div>
-            <p className="mb-2 text-sm font-medium">Method</p>
+            <p className="mb-2 text-sm font-medium">Which debt to pay first</p>
             <SegmentedControl
               label="Payoff method"
               value={method}
@@ -103,8 +102,8 @@ export function DebtSnowballCalculator() {
             />
             <p className="mt-2 text-xs leading-5 text-muted">
               {method === "snowball"
-                ? "Snowball: smallest balance first."
-                : "Avalanche: highest interest rate first."}
+                ? "Smallest balance first."
+                : "Highest interest rate first."}
             </p>
           </div>
           <div className="space-y-2">
@@ -127,9 +126,9 @@ export function DebtSnowballCalculator() {
                 </label>
                 {(
                   [
-                    ["balance", "Balance"],
+                    ["balance", "Balance $"],
                     ["rate", "APR %"],
-                    ["minimumPayment", "Minimum"],
+                    ["minimumPayment", "Minimum $"],
                   ] as const
                 ).map(([field, label]) => (
                   <label key={field}>
@@ -208,11 +207,11 @@ export function DebtSnowballCalculator() {
                 const rate = Number.isFinite(draft.rate) ? draft.rate : 0;
                 const minimum = Number.isFinite(draft.minimumPayment) ? draft.minimumPayment : 0;
                 if (balance <= 0) {
-                  setDraftError("Enter a balance greater than $0 to add this debt.");
+                  setDraftError("Enter what you owe on it.");
                   return;
                 }
                 if (rate < 0 || rate > 100 || minimum < 0) {
-                  setDraftError("Enter an APR between 0% and 100% and a minimum payment of $0 or more.");
+                  setDraftError("The APR has to be between 0% and 100%.");
                   return;
                 }
                 update({
@@ -240,7 +239,8 @@ export function DebtSnowballCalculator() {
             onCalculate={calculate}
             onReset={() => {
               update(debtFallback);
-              setDraft({ name: "", balance: 0, rate: 0, minimumPayment: 0 });
+              setDraft(emptyDraft);
+              setDraftError(null);
             }}
           />
         </div>
@@ -248,7 +248,6 @@ export function DebtSnowballCalculator() {
       results={
         !result ? (
           <EmptyResults slug="debt-snowball"
-            labels={["Debt-free date", "Total debt", "Interest paid"]}
           />
         ) : (
           <>
@@ -256,25 +255,25 @@ export function DebtSnowballCalculator() {
               label="Debt free in"
               value={
                 result.status === "non-amortizing"
-                  ? "Never at this budget"
+                  ? "Never at this amount"
                   : result.budgetTooLow
                     ? "More than 50 years"
                     : formatDurationLong(result.months)
               }
               note={
                 result.status === "non-amortizing"
-                  ? `These debts add about ${formatMoney(result.startingMonthlyInterest)} of interest a month, which is more than your ${formatMoney(monthlyBudget)} budget, so the balances grow. Raise the budget above ${formatMoney(result.startingMonthlyInterest)} to start paying them down.`
+                  ? `Interest adds about ${formatMoney(result.startingMonthlyInterest)} a month. Pay more than that and your debt starts to go down.`
                   : result.budgetTooLow
-                    ? "Debt remains after 50 years at this budget. Increase your monthly budget or review the rates."
-                    : `Payoff date ${formatMonthYear(payoffDate)}`
+                    ? "Raise your monthly amount to see a payoff date."
+                    : `Around ${formatMonthYear(payoffDate, "long")}`
               }
               stats={[
                 {
-                  label: "Starting debt",
+                  label: "You owe now",
                   value: formatMoney(result.totalDebt),
                 },
                 {
-                  label: `Interest paid (${method})`,
+                  label: "Interest you’ll pay",
                   value: result.budgetTooLow ? "—" : formatMoney(result.totalInterest),
                 },
                 ...(alternative && !alternative.budgetTooLow && !result.budgetTooLow
@@ -289,15 +288,14 @@ export function DebtSnowballCalculator() {
               <InteractiveChart model={chartModel!} />
             ) : null}
             <ResultDetailSection
-              title="Debt payoff timeline"
-              description="The order your debts are paid off, and when."
+              title="When each debt is gone"
             >
               <div className="payoff-timeline">
                 <ol>{result.payoffOrder.map((item, index) => {
                   const debt = result.ordered.find(d => d.id === item.id)!;
-                  return <li key={item.id}><p className="font-medium">Month {item.months}</p><p>{index + 1}. {item.name} paid off</p><p>Starting balance {formatMoney(debt.balance)} · APR {debt.rate}% · Minimum {formatMoney(debt.minimumPayment)}/month</p></li>;
+                  return <li key={item.id}><p className="font-medium">Month {item.months}</p><p>{index + 1}. {item.name} paid off</p><p>{formatMoney(debt.balance)} at {debt.rate}%</p></li>;
                 })}</ol>
-                {!result.payoffOrder.length && <p>No debt payoff occurs within the modeled period.</p>}
+                {!result.payoffOrder.length && <p>None of these debts gets paid off at this amount.</p>}
               </div>
             </ResultDetailSection>
           </>
@@ -306,8 +304,7 @@ export function DebtSnowballCalculator() {
       analysis={
         result && result.series.length > 1 ? (
           <ResultDetailSection
-            title="Monthly remaining balances"
-            description="Total debt left at the end of each month, one year at a time."
+            title="What you’ll still owe each month"
           >
             <DebtMonthlyBalances series={result.series} />
           </ResultDetailSection>
@@ -325,7 +322,7 @@ function DebtMonthlyBalances({ series }: { series: { month: number; total: numbe
   if (!open) {
     return (
       <button type="button" className="expand-action" aria-expanded={false} onClick={() => setOpen(true)}>
-        View monthly balances
+        Show months
       </button>
     );
   }
@@ -334,15 +331,14 @@ function DebtMonthlyBalances({ series }: { series: { month: number; total: numbe
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <YearSelector value={year} years={Array.from({ length: maxYear }, (_, index) => index + 1)} onChange={setYear} />
         <button type="button" className="expand-action mt-0" aria-expanded={true} onClick={() => setOpen(false)}>
-          Hide monthly balances
+          Hide months
         </button>
       </div>
       <ResultDataTable
-        caption={`Monthly remaining debt, year ${year}`}
-        note={`Showing ${rows.length} of ${series.filter((row) => row.month > 0).length} months`}
+        caption={`What you’ll still owe, year ${year}`}
         columns={[
           { key: "month", label: "Month" },
-          { key: "total", label: "Remaining debt" },
+          { key: "total", label: "Still owed" },
         ]}
         rows={rows.map((row) => ({
           key: `Month ${row.month}`,

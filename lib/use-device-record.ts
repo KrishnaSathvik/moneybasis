@@ -42,11 +42,11 @@ export function useDeviceRecord<T>(key: string, fallback: T) {
 
   const save = () => {
     if (!validatePayload(modelForSlug[key], value).valid) {
-      window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "Correct the invalid inputs before saving." }));
+      window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "Fix the highlighted boxes before saving." }));
       return;
     }
     try { saveLocal(key, value); } catch {
-      window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "Device storage is unavailable. Your inputs remain on screen." }));
+      window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "Couldn’t save in this browser. Your numbers are still on the screen." }));
       return;
     }
     window.dispatchEvent(new Event(STORAGE_EVENT));

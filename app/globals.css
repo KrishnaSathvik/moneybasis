@@ -53,6 +53,9 @@
   --chart-growth: var(--growth);
   --chart-cost: var(--debt);
   --chart-teal: #0d9488;
+  /* Darker than the chart fills so small numbers stay readable. */
+  --interest-text: #c2410c;
+  --growth-text: #15803d;
   --chart-neutral: #737373;
   --chart-retirement: var(--retirement);
   --chart-net-worth: var(--net-worth);
@@ -136,6 +139,8 @@
   --info: #4f7fff;
   --chart-primary: #4f7fff;
   --chart-teal: #2dd4bf;
+  --interest-text: #fb923c;
+  --growth-text: #34d399;
   --chart-neutral: #a3a3a3;
   --chart-grid: #262626;
   --background: var(--bg);
@@ -472,8 +477,11 @@ h1, h2, h3 {
   font-weight: 600;
   padding-block: 8px;
 }
-.input-group > label {
+.input-group > :not(summary) {
   margin-top: 16px;
+}
+.input-group > summary + * {
+  margin-top: 8px;
 }
 .home-section {
   padding-block: 40px;
@@ -535,7 +543,10 @@ h1, h2, h3 {
   margin-top: 28px;
 }
 .tools-grid > * { min-width: 0; }
-@media (min-width: 640px) {
+@media (max-width: 767px) {
+  /* A small drawing, so the calculators are close to the top on phones. */
+  .page-hero-split { gap: 16px; }
+  .page-hero-visual { max-width: 180px; }
 }
 @media (min-width: 768px) {
   .page-hero-split {
@@ -763,10 +774,10 @@ button { min-width: 44px; }
   text-transform: uppercase;
 }
 .guide-accent-home { color: var(--home); }
-.guide-accent-invest { color: var(--growth); }
+.guide-accent-invest { color: var(--growth-text); }
 .guide-accent-retire { color: var(--retirement); }
 .guide-accent-income { color: var(--salary); }
-.guide-accent-debt { color: var(--debt); }
+.guide-accent-debt { color: var(--interest-text); }
 .guide-accent-basics { color: var(--net-worth); }
 .guide-header h1 {
   margin: 16px 0 0;
@@ -833,15 +844,9 @@ button { min-width: 44px; }
   letter-spacing: -0.02em;
   line-height: 1.3;
 }
-.guide-section > .guide-kicker + h2 { margin-top: 10px; }
 .guide-takeaway,
-.guide-callout,
-.guide-definition,
-.guide-formula,
-.guide-example,
 .guide-comparison article,
-.guide-cta,
-.guide-aside {
+.guide-cta {
   border: 1px solid var(--border);
   background: var(--card);
 }
@@ -858,54 +863,6 @@ button { min-width: 44px; }
   font-size: 1.05em;
   line-height: 1.6;
 }
-.guide-definition,
-.guide-callout,
-.guide-aside {
-  margin-top: 28px;
-  border-radius: 16px;
-  padding: 18px 20px;
-}
-.guide-callout { border-left-width: 4px; }
-.guide-callout-info { border-left-color: var(--info); background: var(--surface-subtle); }
-.guide-callout-example { border-left-color: var(--growth); background: var(--growth-soft); }
-.guide-callout-caution { border-left-color: var(--warning); background: var(--warning-soft); }
-.guide-definition-term {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.guide-definition-expansion {
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.guide-formula {
-  margin-top: 32px;
-  border-radius: 16px;
-  padding: 20px 22px;
-}
-.guide-formula figcaption {
-  font-size: 14px;
-  font-weight: 650;
-}
-.guide-formula-expr {
-  margin-top: 14px;
-  overflow-x: auto;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(18px, 2vw, 24px);
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.guide-formula dl { margin: 16px 0 0; }
-.guide-formula dl > div { display: flex; gap: 12px; margin-top: 8px; font-size: 14px; }
-.guide-formula dt {
-  min-width: 4.5rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-weight: 650;
-}
-.guide-formula dd { margin: 0; color: var(--muted); }
 .guide-comparison {
   display: grid;
   gap: 12px;
@@ -923,22 +880,11 @@ button { min-width: 44px; }
   font-size: 15px;
   line-height: 1.55;
 }
-.guide-example {
-  margin-top: 32px;
-  border-radius: 16px;
-  padding: 22px 22px 20px;
-  background: var(--surface-subtle);
-}
-.guide-example-setup {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  color: var(--muted);
-  font-size: 15px;
-}
 .guide-metrics {
   display: grid;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 24px;
+  max-width: 30rem;
 }
 .guide-metrics > div {
   display: flex;
@@ -947,32 +893,12 @@ button { min-width: 44px; }
   border-top: 1px solid var(--border);
   padding-top: 10px;
 }
-.guide-metrics dt { color: var(--muted); font-size: 14px; }
+.guide-metrics dt { color: var(--muted); font-size: 15px; }
 .guide-metrics dd {
   margin: 0;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.guide-checklist { margin-top: 24px; }
-.guide-checklist ol { margin: 12px 0 0; padding: 0; list-style: none; }
-.guide-checklist li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  margin-top: 12px;
-}
-.guide-checklist li span {
-  display: grid;
-  place-items: center;
-  height: 32px;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 700;
-}
-.guide-checklist p { margin: 4px 0 0; }
 .guide-cite {
   margin-left: 0.4em;
   font-size: 0.82em;
@@ -980,13 +906,6 @@ button { min-width: 44px; }
 }
 .guide-cite a { color: var(--muted); text-decoration: none; }
 .guide-cite a:hover { color: var(--primary); text-decoration: underline; }
-.guide-section-dated {
-  margin-top: 40px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface-subtle);
-  padding: 8px 22px 22px;
-}
 .guide-cta {
   margin-top: 72px;
   border-radius: 20px;
@@ -994,6 +913,7 @@ button { min-width: 44px; }
   padding: 28px 28px 26px;
 }
 .guide-cta h2 { margin-top: 0; }
+.guide-cta p { max-width: 60ch; }
 .guide-cta-button {
   display: inline-flex;
   margin-top: 22px;
@@ -1004,18 +924,6 @@ button { min-width: 44px; }
   font-weight: 650;
   color: var(--text-inverse);
 }
-.guide-cta-note,
-.guide-cta-related,
-.guide-cta-method,
-.guide-sources-note { font-size: 15px; color: var(--muted); }
-.guide-cta-notice {
-  margin-top: 20px;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-}
-.guide-cta-related a,
-.guide-cta-method { color: var(--primary); font-weight: 600; }
-.guide-cta-method { display: inline-block; margin-top: 10px; }
 .guide-sources { margin-top: 72px; }
 .guide-sources ul { margin: 24px 0 0; padding: 0; list-style: none; }
 .guide-sources li + li { border-top: 1px solid var(--border); }
@@ -1029,8 +937,6 @@ button { min-width: 44px; }
 }
 .guide-source-org { font-size: 13px; font-weight: 650; color: var(--primary); }
 .guide-source-title { font-size: 16px; font-weight: 600; }
-.guide-source-when,
-.guide-source-supports { font-size: 13px; color: var(--muted); }
 .guide-source-icon {
   position: absolute;
   top: 18px;
@@ -1049,7 +955,7 @@ button { min-width: 44px; }
 }
 .guide-related-card {
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto;
   gap: 12px;
   height: 100%;
   border: 1px solid var(--border);
@@ -1059,7 +965,6 @@ button { min-width: 44px; }
   color: inherit;
 }
 .guide-related-card:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
-.guide-related-meta { margin: 0; font-size: 12px; font-weight: 650; color: var(--primary); }
 .guide-related-card h3 { margin: 0; font-size: 20px; line-height: 1.3; }
 .guide-related-card > p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .guide-related-cta { font-size: 14px; font-weight: 650; color: var(--primary); }
@@ -1088,12 +993,6 @@ button { min-width: 44px; }
 }
 .guide-table tbody tr + tr { border-top: 1px solid var(--border); }
 .guide-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.guide-rate-group { margin-top: 22px; }
-.guide-rate-group + .guide-rate-group {
-  margin-top: 28px;
-  border-top: 1px solid var(--border);
-  padding-top: 22px;
-}
 .guide-bar-track {
   height: 10px;
   overflow: hidden;
@@ -1105,12 +1004,6 @@ button { min-width: 44px; }
 @media (min-width: 640px) {
   .guide-comparison[data-count="2"],
   .guide-comparison[data-count="4"] { grid-template-columns: 1fr 1fr; }
-  .guide-metrics[data-count="4"],
-  .guide-metrics[data-count="5"] { grid-template-columns: 1fr 1fr; }
-  .guide-metrics[data-count="4"] > div,
-  .guide-metrics[data-count="5"] > div { display: block; }
-  .guide-metrics[data-count="4"] dd,
-  .guide-metrics[data-count="5"] dd { margin-top: 4px; }
 }
 @media (min-width: 720px) {
   .guide-related-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1137,7 +1030,7 @@ button { min-width: 44px; }
   .guide-article { font-size: 16px; line-height: 1.7; }
   .guide-header h1 { font-size: 34px; }
   .guide-article h2 { margin-top: 48px; }
-  .guide-cta, .guide-example, .guide-takeaway { padding: 20px; }
+  .guide-cta, .guide-takeaway { padding: 20px; }
 }
 @media (min-width: 900px) {
   .guide-related-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1156,32 +1049,12 @@ button { min-width: 44px; }
   --text-primary: var(--text);
   --brand-blue: var(--brand);
 }
-.learning-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; grid-auto-rows: 1fr; }
-.learning-card {
-  display: grid; grid-template-rows: auto 84px 72px auto 260px; gap: 16px;
-  height: 100%; padding: 20px; border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card); background: var(--card); color: var(--text-primary);
-  container-type: inline-size;
-}
-.learning-card:hover { border-color: var(--text); }
-.learning-category { color: var(--text-secondary); font-size: 12px; font-weight: 600; line-height: 20px; }
-.learning-cta { color: var(--text); font-size: 14px; font-weight: 600; line-height: 20px; }
-.learning-card:hover .learning-cta { text-decoration: underline; }
-.learning-card h3 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.025em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.learning-description { color: var(--text-secondary); font-size: 14px; line-height: 24px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.learning-preview { display: grid; grid-template-rows: 60px 68px 1fr; gap: 12px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: calc(var(--radius-card) - 4px); background: var(--surface-muted); }
-.learning-context { font-size: 12px; line-height: 20px; color: var(--text-secondary); }
-.learning-metrics { display: grid; grid-template-columns: repeat(var(--metric-count), minmax(0, 1fr)); gap: 8px; }
-.learning-metrics dt { min-height: 40px; font-size: 12px; line-height: 20px; color: var(--text-secondary); }
-.learning-metrics dd { font-size: clamp(14px, 5.5cqw, 22px); font-weight: 600; letter-spacing: -.04em; line-height: 28px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.learning-takeaway { border-top: 1px solid var(--border-subtle); padding-top: 12px; font-size: 13px; line-height: 20px; }
 .mortgage-demo-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .explanation-layout { display: grid; gap: 24px; align-items: start; }
 .explanation-nav { display: none; }
 .explanation-panel { padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--card); overflow-wrap: anywhere; }
 .detail-content { max-width: none; }
 @media (min-width: 640px) {
-  .learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .explanation-panel { padding: 32px; }
 }
 @media (min-width: 768px) {
@@ -1192,7 +1065,6 @@ button { min-width: 44px; }
   .explanation-nav button[aria-pressed="true"] { background: var(--brand-blue); color: var(--text-inverse); }
 }
 @media (min-width: 960px) {
-  .learning-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mortgage-demo-grid { grid-template-columns: minmax(0, .44fr) minmax(0, .56fr); }
 }
 @media (min-width: 1024px) {
@@ -1200,7 +1072,7 @@ button { min-width: 44px; }
   .explanation-nav { display: grid; position: sticky; top: 88px; gap: 4px; overflow: visible; }
 }
 
-/* Calculator visualization system: shared across the ten validated tools. */
+/* Calculator visualization system: shared across the calculators. */
 .interactive-chart,
 .result-detail,
 .analysis-split,
@@ -1308,8 +1180,8 @@ button { min-width: 44px; }
 .result-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .result-table tbody tr:hover, .result-table tbody tr[data-active="true"] { background: var(--surface-subtle); }
 .result-table .tone-principal, .result-breakdown .tone-principal { color: var(--chart-primary); }
-.result-table .tone-interest, .result-breakdown .tone-interest { color: var(--chart-cost); }
-.result-table .tone-growth, .result-breakdown .tone-growth { color: var(--chart-growth); }
+.result-table .tone-interest, .result-breakdown .tone-interest { color: var(--interest-text); }
+.result-table .tone-growth, .result-breakdown .tone-growth { color: var(--growth-text); }
 .result-table-note { margin-top: 8px; color: var(--muted); font-size: 12px; }
 .expand-action { display: inline-flex; min-height: 44px; align-items: center; margin-top: 8px; padding: 8px 0; font-size: 13px; font-weight: 650; color: var(--foreground); }
 .expand-action:focus { outline: none; }
@@ -1362,6 +1234,7 @@ button { min-width: 44px; }
   .guide-table th,
   .guide-table td { padding: 10px 8px; }
   .guide-exhibit { padding: 16px; }
+  .result-table .num { white-space: normal; }
 }
 
 .source-org {
@@ -1388,13 +1261,22 @@ button { min-width: 44px; }
 }
 .calculator-summary:focus { outline: none; }
 
-/* Home shows all ten tools in one grid; 5 × 2 on wide screens avoids orphan cards. */
+/* Home shows every calculator in one grid. */
 @media (min-width: 640px) {
   .tools-grid.tools-grid-home,
   .tools-grid.tools-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 1024px) {
+  .tools-grid.tools-grid-home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (min-width: 1280px) {
-  .tools-grid.tools-grid-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tools-grid.tools-grid-home { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .period-metrics dd.period-gross { margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* Chart labels scale with the drawing, so they start larger on phones. */
+.guide-chart-text { font-size: 13px; }
+@media (max-width: 639px) {
+  .guide-chart-text { font-size: 21px; }
+}

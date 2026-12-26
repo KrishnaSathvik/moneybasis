@@ -18,12 +18,13 @@ import { EmptyResults } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
 import { calculateRentVsBuy } from "@/lib/calculators/rent-vs-buy";
 import { formatMoney } from "@/lib/format";
+import { AVERAGE_MORTGAGE_RATE, mortgageRateHint } from "@/lib/rates";
 import { percentFieldMessage, rateFieldMessage } from "@/lib/validation";
 
 const defaults = {
   homePrice: 400000,
   downPaymentPercent: 20,
-  mortgageRatePercent: 6.5,
+  mortgageRatePercent: AVERAGE_MORTGAGE_RATE,
   loanTermYears: 30,
   annualPropertyTax: 4800,
   annualInsurance: 2000,
@@ -161,7 +162,7 @@ export function RentVsBuyCalculator() {
             />}
       title="Rent vs Buy Calculator"
       description={calculators["rent-vs-buy"].subtitle}
-      formTitle="Compare the two paths"
+      formTitle="Your numbers"
       inputs={
         <div className="space-y-5">
           <details className="input-group" open>
@@ -184,45 +185,43 @@ export function RentVsBuyCalculator() {
               id="mrate"
               label="Mortgage rate"
               suffix="%"
-              step="0.1"
+              step="0.01"
               value={mortgageRatePercent}
               onChange={setMortgageRatePercent}
+              hint={mortgageRateHint}
               error={rateMessage.error}
               warning={rateMessage.warning}
             />
             <NumberField
               id="term"
-              label="Loan term"
+              label="Loan length"
+              suffix="years"
               value={loanTermYears}
               onChange={setLoanTermYears}
-              hint="Years"
             />
           </details>
           <details className="input-group">
-            <summary>Ownership costs</summary>
+            <summary>Costs of owning</summary>
             <NumberField
               id="tax"
-              label="Property tax"
+              label="Property tax a year"
               prefix="$"
               value={annualPropertyTax}
               onChange={setAnnualPropertyTax}
-              hint="Annual"
             />
             <NumberField
               id="ins"
-              label="Insurance"
+              label="Home insurance a year"
               prefix="$"
               value={annualInsurance}
               onChange={setAnnualInsurance}
-              hint="Annual"
             />
             <NumberField
               id="maint"
-              label="Maintenance"
+              label="Repairs and upkeep a year"
               prefix="$"
               value={annualMaintenance}
               onChange={setAnnualMaintenance}
-              hint="Annual"
             />
             <NumberField
               id="close"
@@ -240,16 +239,16 @@ export function RentVsBuyCalculator() {
               step="0.5"
               value={sellingCostPercent}
               onChange={setSellingCostPercent}
-              hint="Agent fees and transfer costs when you sell, often 5–7%"
+              hint="Paid when you sell, mostly agent fees"
             />
             <NumberField
               id="appr"
-              label="Home appreciation"
-              suffix="%/yr"
+              label="Home value goes up by"
+              suffix="% a year"
               step="0.5"
               value={appreciationPercent}
               onChange={setAppreciationPercent}
-              {...percentFieldMessage(appreciationPercent, 15, "Appreciation")}
+              {...percentFieldMessage(appreciationPercent, 15, "This")}
             />
           </details>
           <details className="input-group" open>
@@ -263,41 +262,41 @@ export function RentVsBuyCalculator() {
             />
             <NumberField
               id="rinc"
-              label="Annual rent increase"
-              suffix="%"
+              label="Rent goes up by"
+              suffix="% a year"
               step="0.5"
               value={rentIncreasePercent}
               onChange={setRentIncreasePercent}
             />
             <NumberField
               id="rins"
-              label="Renter insurance"
+              label="Renters insurance a month"
               prefix="$"
               value={monthlyRenterInsurance}
               onChange={setMonthlyRenterInsurance}
-              hint="Monthly"
             />
           </details>
           <details className="input-group" open>
-            <summary>Comparison assumptions</summary>
+            <summary>How long, and investing</summary>
+            <NumberField
+              id="stay"
+              label="Years you plan to stay"
+              suffix="years"
+              value={yearsToStay}
+              onChange={setYearsToStay}
+            />
             <NumberField
               id="inv"
-              label="Expected investment return"
-              suffix="%/yr"
+              label="Investments grow by"
+              suffix="% a year"
               step="0.5"
               value={investmentReturnPercent}
               onChange={setInvestmentReturnPercent}
               {...percentFieldMessage(
                 investmentReturnPercent,
                 15,
-                "Investment return",
+                "This",
               )}
-            />
-            <NumberField
-              id="stay"
-              label="Years you plan to stay"
-              value={yearsToStay}
-              onChange={setYearsToStay}
             />
           </details>
           <CalculatorActions
@@ -325,42 +324,39 @@ export function RentVsBuyCalculator() {
       results={
         !result ? (
           <EmptyResults slug="rent-vs-buy"
-            labels={[
-              "Difference at your time horizon",
-              "Buyer net position",
-              "Renter net position",
-            ]}
           />
         ) : (
           <>
             <div className="rounded-2xl border border-border bg-card p-6">
-              <p className="text-sm font-medium">{`After ${result.yearsToStay} years`}</p>
+              <p className="text-sm font-medium">{`What you’d have after ${result.yearsToStay} years`}</p>
               <dl className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
                   <dt className="text-sm text-muted">{result.difference > 0 ? <>If you buy<AheadBadge /></> : "If you buy"}</dt>
                   <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.buyAtHorizon)}</dd>
-                  <dd className="mt-1 text-xs text-muted">Home equity after selling, plus investments</dd>
+                  <dd className="mt-1 text-xs text-muted">From selling the home, after paying off the loan</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted">{result.difference < 0 ? <>If you rent<AheadBadge /></> : "If you rent"}</dt>
                   <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.rentAtHorizon)}</dd>
-                  <dd className="mt-1 text-xs text-muted">Investments from money not spent on buying</dd>
+                  <dd className="mt-1 text-xs text-muted">From investing the money you didn’t put into a home</dd>
                 </div>
               </dl>
               <p className="mt-6 border-t border-border pt-5 text-base font-medium" aria-live="polite">
                 {result.difference === 0
-                  ? `Buying and renting end up about even after ${result.yearsToStay} years.`
+                  ? `Buying and renting come out about even after ${result.yearsToStay} years.`
                   : `${result.difference > 0 ? "Buying" : "Renting"} comes out ahead by ${formatMoney(Math.abs(result.difference))} after ${result.yearsToStay} years.`}
               </p>
-              <details className="mt-5 text-sm"><summary className="min-h-11 content-center">{result.breakevenYear ? `Buying pulls ahead around year ${result.breakevenYear}` : "Buying doesn’t pull ahead within 30 years"}</summary><p className="mt-2 leading-6 text-muted">Buying: what the home would sell for after selling costs, minus the loan balance, plus anything the owner invests. Renting: the investments a renter builds with the down payment, closing costs and any monthly savings versus owning. Taxes are not included.</p></details>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                {result.breakevenYear ? `Buying gets ahead around year ${result.breakevenYear}.` : "Buying doesn’t get ahead within 30 years."}
+              </p>
             </div>
             <InteractiveChart model={chartModel!} />
             <ResultDetailSection
-              title="Cost comparison"
-              description={`Money paid over ${result.yearsToStay} years on each path.`}
+              title="What you’d pay"
+              description={`Over ${result.yearsToStay} years. Some of the mortgage money comes back when you sell.`}
             >
               <ResultDataTable
-                caption="Cost comparison"
+                caption="What you’d pay"
                 columns={[
                   { key: "label", label: "Item" },
                   { key: "buy", label: "Buying" },
@@ -379,7 +375,7 @@ export function RentVsBuyCalculator() {
                     key: "total",
                     // Sum the whole-dollar rows shown above so the total always matches them.
                     cells: {
-                      label: "Total paid",
+                      label: "Total",
                       buy: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + Math.round(row.buy), 0), false),
                       rent: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + Math.round(row.rent), 0), false),
                     },
@@ -389,18 +385,6 @@ export function RentVsBuyCalculator() {
             </ResultDetailSection>
           </>
         )
-      }
-      analysis={
-        result ? (
-          <>
-            <p className="text-sm leading-6 text-muted">Initial equity transfer: {formatMoney(result.downPayment)} down payment. The renter invests the same starting resources, including {formatMoney(result.closingCosts)} that the buyer spends on closing costs. Mortgage cash payments include principal transferred to equity; invested resources are not expenses.</p>
-            <p className="text-sm leading-6 text-muted">
-              This comparison depends on mortgage rate, rent growth,
-              appreciation, maintenance, selling costs, investment return and
-              how long you stay. PMI and tax deductions are not modeled.
-            </p>
-          </>
-        ) : null
       }
     />
   );

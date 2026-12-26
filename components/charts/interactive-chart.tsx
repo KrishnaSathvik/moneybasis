@@ -9,7 +9,7 @@ import { seriesColorVars, seriesStroke } from '@/lib/chart-theme';
 const ChartCanvas = dynamic(() => import('./interactive-canvas'), { ssr: false });
 export const seriesColors = [...seriesColorVars];
 export function chartValue(value: number | null, column: ChartColumn, cents = false) {
-  return value === null ? 'Not applicable' : column.format === 'percent' ? `${value.toFixed(1)}%` : formatMoney(value, { cents });
+  return value === null ? '—' : column.format === 'percent' ? `${value.toFixed(1)}%` : formatMoney(value, { cents });
 }
 
 function subscribeCompact(onStoreChange: () => void) {
@@ -78,6 +78,7 @@ export function InteractiveChart({
       key={view.id}
       title={model.title}
       summary={model.summary}
+      note={model.note}
       view={view}
       highlightLabel={highlightLabel}
       onHighlight={onHighlight}
@@ -91,6 +92,7 @@ export function InteractiveChart({
 function ChartViewContent({
   title,
   summary,
+  note,
   view,
   modes,
   highlightLabel,
@@ -98,6 +100,7 @@ function ChartViewContent({
 }: {
   title: string;
   summary: string;
+  note?: string;
   view: ChartView;
   modes: React.ReactNode;
   highlightLabel?: string | null;
@@ -163,20 +166,21 @@ function ChartViewContent({
     <div className="chart-header">
       <div>
         <h3 className="font-semibold">{title}</h3>
-        <p className="chart-summary" id={summaryId}>{summary}</p>
+        <p className="sr-only" id={summaryId}>{summary}</p>
+        {note ? <p className="chart-summary" aria-hidden="true">{note}</p> : null}
       </div>
     </div>
     {modes}
     {view.markers?.some((marker) => marker.chip) ? (
-      <div className="chart-chips" role="group" aria-label="Chart scenario markers">
+      <div className="chart-chips" role="group" aria-label="Key points">
         {view.markers.filter((marker) => marker.chip).map((marker, index) => (
           <span key={`${marker.chip}-${index}`} className="chart-chip">{marker.chip}</span>
         ))}
       </div>
     ) : null}
-    {empty ? <p className="chart-empty">No amounts to plot for this view. Your result above remains the source of the estimate.</p> : <>
+    {empty ? <p className="chart-empty">Nothing to show here yet.</p> : <>
       {compact ? inspection : null}
-      <div className="chart-stage" role="group" aria-describedby={summaryId} tabIndex={0} data-chart-kind={view.kind} data-point-count={view.points.length} aria-label={`${view.label} chart. Hover or tap to inspect values. Use left and right arrows when the chart is focused.`} onPointerMove={trackPointer} style={view.kind === 'horizontal' ? { height: `${Math.min(400, Math.max(240, view.points.length * 40 + 80))}px` } : undefined}>
+      <div className="chart-stage" role="group" aria-describedby={summaryId} tabIndex={0} data-chart-kind={view.kind} data-point-count={view.points.length} aria-label={`${view.label} chart. Use the left and right arrow keys to see the numbers.`} onPointerMove={trackPointer} style={view.kind === 'horizontal' ? { height: `${Math.min(400, Math.max(240, view.points.length * 40 + 80))}px` } : undefined}>
         <ChartCanvas view={view} selected={selected} onSelect={select} />
         {view.kind === 'donut' && !point && <div className="donut-total"><span>{view.centerLabel ?? 'Total'}</span><strong>{formatMoney(view.points.reduce((sum, p) => sum + (p.values[0] ?? 0), 0))}</strong></div>}
         {!compact ? inspection : null}
@@ -184,7 +188,7 @@ function ChartViewContent({
       <div className="chart-legend" role="group" aria-label="Chart legend">
         {view.kind === 'donut' ? view.points.map((p, i) => <button type="button" key={`${p.label}-${i}`} aria-pressed={selected === i} onClick={() => select(i, true)}><span aria-hidden="true" style={{ background: seriesColors[i % seriesColors.length] }} />{p.label}</button>) : plotted.map((c, i) => <span key={c.index}><i aria-hidden="true" style={{ borderColor: seriesStroke(c.tone, i), borderTopStyle: c.dashed ? 'dashed' : 'solid' }} />{c.label}</span>)}
       </div>
-      {hint ? <p className="chart-instruction">Hover or tap the chart to inspect values. Use ← → when the chart is focused.</p> : null}
+      {hint ? <p className="chart-instruction">Tap or hover to see the numbers.</p> : null}
     </>}
   </div>;
 }

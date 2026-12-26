@@ -45,7 +45,7 @@ describe('shared validation contract', () => {
   });
   it('rejects unsupported tax years, state models, and excessive deductions', () => {
     const salary = { mode: 'salary', annualSalary: 1000, filingStatus: 'single', hoursPerWeek: 40, weeksPerYear: 52 };
-    for (const patch of [{ state: 'CA' }, { taxYear: 2027 }, { traditional401k: 1001 }]) expect(validate('salary', { ...salary, ...patch }).valid).toBe(false);
+    for (const patch of [{ state: 'CA' }, { taxYear: 2028 }, { traditional401k: 1001 }]) expect(validate('salary', { ...salary, ...patch }).valid).toBe(false);
   });
   it('recovers from malformed storage and rejects invalid saved values', () => {
     const storage = new Map<string, string>();

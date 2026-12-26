@@ -8,6 +8,7 @@ const cases = [
   {slug:'budget', input:'#income', value:'6000', initial:'$1,500'},
   {slug:'salary-hourly', input:'#salary', value:'85000', initial:'$75,000'},
   {slug:'loan-payoff', input:'#balance', value:'30000', initial:'$25,000'},
+  {slug:'credit-card-payoff', input:'#balance', value:'6000', initial:'$5,000'},
   {slug:'debt-snowball', input:'#budget', value:'900', initial:'$18,700'},
   {slug:'net-worth', input:'input[aria-label="Cash & savings value"]', value:'15000', initial:'$468,000'},
   {slug:'rent-vs-buy', input:'#price', value:'450000', initial:'$56,000'},
@@ -74,9 +75,9 @@ for (const item of cases) test(`${item.slug}: inspect, update, touch, responsive
   await page.keyboard.press('Home');
   await page.getByRole('heading',{level:1}).click();
   await expect(chart.getByRole('status')).toHaveCount(0);
-  const prior=await chart.locator('.chart-summary').innerText();
+  const prior=await chart.locator('p.sr-only').first().innerText();
   await page.locator(item.input).fill(item.value);
-  await expect(chart.locator('.chart-summary')).not.toHaveText(prior);
+  await expect(chart.locator('p.sr-only').first()).not.toHaveText(prior);
   await expect(canvas).toBeVisible();
   await stage.focus();
   await page.keyboard.press('Home');
@@ -95,14 +96,14 @@ for (const item of cases) test(`${item.slug}: inspect, update, touch, responsive
     await chart.screenshot({path:`${out}/${item.slug}-alternate-mobile.png`,style:'header.sticky { visibility: hidden; }'});
   }
   if(item.slug==='net-worth') {
-    await page.getByRole('radio',{name:'Project',exact:true}).click();
-    await expect(page.getByRole('region',{name:'Projected net worth',exact:true}).locator('canvas')).toBeVisible();
-    await page.getByRole('region',{name:'Projected net worth',exact:true}).screenshot({path:`${out}/net-worth-projection-mobile.png`,style:'header.sticky { visibility: hidden; }'});
+    await page.getByRole('radio',{name:'On',exact:true}).click();
+    await expect(page.getByRole('region',{name:'Your net worth over the years',exact:true}).locator('canvas')).toBeVisible();
+    await page.getByRole('region',{name:'Your net worth over the years',exact:true}).screenshot({path:`${out}/net-worth-projection-mobile.png`,style:'header.sticky { visibility: hidden; }'});
   }
   if(item.slug==='debt-snowball') {
     await page.getByRole('radio',{name:'Avalanche',exact:true}).click();
     await expect(page.locator('.payoff-timeline')).toContainText('Credit Card');
-    await expect(page.locator('.payoff-timeline')).toContainText('Starting balance');
+    await expect(page.locator('.payoff-timeline')).toContainText('paid off');
     await page.locator('#results').screenshot({path:`${out}/debt-snowball-avalanche-mobile.png`,style:'header.sticky { visibility: hidden; }'});
   }
   await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});

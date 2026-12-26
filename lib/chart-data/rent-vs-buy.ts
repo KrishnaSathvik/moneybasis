@@ -1,15 +1,15 @@
 import type { RentVsBuyResult } from "@/lib/calculators/rent-vs-buy";
 import type { ChartModel } from "./types";
-import { money } from "./helpers";
 
 export function rentBuyChart(result: RentVsBuyResult): ChartModel {
   return {
-    title: "Net position over time",
-    summary: `Estimated wealth on each path, year by year. After ${result.yearsToStay} years: ${money(result.buyAtHorizon)} if you buy, ${money(result.rentAtHorizon)} if you rent. The solid line marks how long you plan to stay.`,
+    title: "What you’d have each year",
+    summary: "If you sold the home that year, or cashed in the renter’s investments.",
+    note: "If you sold the home that year, or cashed in the renter’s investments.",
     views: [
       {
         id: "position",
-        label: "Net position",
+        label: "What you’d have",
         kind: "line",
         columns: [
           { label: "If you buy", tone: "primary" },
@@ -22,15 +22,15 @@ export function rentBuyChart(result: RentVsBuyResult): ChartModel {
           values: [point.buyNetWorth, point.rentNetWorth, point.buyNetWorth - point.rentNetWorth],
         })),
         markers: [
-          { index: result.series.findIndex((point) => point.year === result.yearsToStay), label: "Your planned stay", chip: `Your stay: ${result.yearsToStay} years`, style: "solid" },
+          { index: result.series.findIndex((point) => point.year === result.yearsToStay), label: "When you plan to leave", chip: `Your stay: ${result.yearsToStay} years`, style: "solid" },
           ...(result.breakevenYear === null
             ? []
-            : [{ index: result.series.findIndex((point) => point.year === result.breakevenYear), label: `Buying pulls ahead · Year ${result.breakevenYear}`, chip: `Buying pulls ahead: Year ${result.breakevenYear}`, style: "dashed" as const }]),
+            : [{ index: result.series.findIndex((point) => point.year === result.breakevenYear), label: `Buying gets ahead · Year ${result.breakevenYear}`, chip: `Buying gets ahead: year ${result.breakevenYear}`, style: "dashed" as const }]),
         ],
       },
       {
         id: "costs",
-        label: "Cash costs",
+        label: "What you’d pay",
         kind: "horizontal",
         columns: [
           { label: "Buying", tone: "primary" },

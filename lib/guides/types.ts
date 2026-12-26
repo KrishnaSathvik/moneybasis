@@ -4,10 +4,14 @@ export const guideCategories = ['Home & Mortgage', 'Saving & Investing', 'Retire
 export type GuideSection = {
   id: string;
   heading: string;
+  /** Paragraphs separated by blank lines. */
   body: string;
   sources?: SourceKey[];
-  exhibits?: string[];
-  tone?: 'year-specific' | 'distinction';
+  /** Side-by-side cards, for two or three choices. */
+  compare?: { title: string; points: string[] }[];
+  /** A short list of figures, for examples without a chart or table. */
+  figures?: { label: string; value: string }[];
+  exhibit?: string;
 };
 export type GuideContent = {
   slug: string;
@@ -16,16 +20,18 @@ export type GuideContent = {
   description: string;
   summary: string;
   intro: string;
-  takeaway: string;
+  /** The direct answer, shown before anything else. */
+  answer: string;
   category: typeof guideCategories[number];
   relatedCalculator: CalculatorSlug;
-  calculatorAssociations: CalculatorSlug[];
+  otherCalculators: CalculatorSlug[];
   reviewedAt: string;
   relatedGuides: string[];
   ogHeadline: string;
   ogSubheadline: string;
   fixtureIds: string[];
   sections: GuideSection[];
-  exercise: string;
+  /** The guide's example, filled in when the reader opens the calculator. */
+  tryIt: Record<string, unknown>;
 };
 export type GuideDefinition = GuideContent & { href: `/guides/${string}`; readingTime: number; sourceIds: SourceKey[] };

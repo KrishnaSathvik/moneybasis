@@ -15,13 +15,14 @@ import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
 import { calculateMortgage } from "@/lib/calculators/mortgage";
 import { downloadCsv, formatMoney } from "@/lib/format";
+import { AVERAGE_MORTGAGE_RATE, mortgageRateHint } from "@/lib/rates";
 import { rateFieldMessage } from "@/lib/validation";
 
 const defaults = {
   homePrice: 400000,
   downPayment: 80000,
   downPercent: 20,
-  annualRatePercent: 6.5,
+  annualRatePercent: AVERAGE_MORTGAGE_RATE,
   termYears: 30,
   annualPropertyTax: 0,
   annualInsurance: 0,
@@ -79,7 +80,7 @@ export function MortgageCalculator() {
             />}
       title="Mortgage Calculator"
       description={calculators.mortgage.subtitle}
-      formTitle="Mortgage details"
+      formTitle="Your home and loan"
       inputs={
         <div className="space-y-4">
               <NumberField
@@ -118,15 +119,16 @@ export function MortgageCalculator() {
                 id="interest-rate"
                 label="Interest rate"
                 suffix="%"
-                step="0.1"
+                step="0.01"
                 value={annualRatePercent}
                 onChange={setAnnualRatePercent}
+                hint={mortgageRateHint}
                 error={rateMessage.error}
                 warning={rateMessage.warning}
               />
               <SelectField
                 id="loan-term"
-                label="Loan term"
+                label="Loan length"
                 value={String(termYears)}
                 onChange={(value) => setTermYears(Number(value))}
                 options={[
@@ -138,17 +140,16 @@ export function MortgageCalculator() {
               />
           <fieldset className="space-y-4 border-t border-border pt-5">
             <legend className="float-left mb-1 w-full text-sm font-semibold">Taxes, insurance &amp; fees <span className="font-normal text-muted">(optional)</span></legend>
-            <NumberField id="tax" label="Property tax (annual)" prefix="$" value={annualPropertyTax} onChange={setAnnualPropertyTax} />
-            <NumberField id="ins" label="Home insurance (annual)" prefix="$" value={annualInsurance} onChange={setAnnualInsurance} />
-            <NumberField id="hoa" label="HOA (monthly)" prefix="$" value={monthlyHoa} onChange={setMonthlyHoa} />
+            <NumberField id="tax" label="Property tax a year" prefix="$" value={annualPropertyTax} onChange={setAnnualPropertyTax} />
+            <NumberField id="ins" label="Home insurance a year" prefix="$" value={annualInsurance} onChange={setAnnualInsurance} />
+            <NumberField id="hoa" label="HOA a month" prefix="$" value={monthlyHoa} onChange={setMonthlyHoa} />
             <NumberField
               id="pmi"
-              label="PMI (monthly)"
+              label="PMI a month"
               prefix="$"
               value={monthlyPmi}
               onChange={setMonthlyPmi}
-              hint={pmiRange ? undefined : "Usually required when the down payment is under 20%."}
-              warning={pmiRange ? `Under 20% down, lenders usually charge PMI — roughly ${formatMoney(pmiRange.low)}–${formatMoney(pmiRange.high)}/month for this loan.` : undefined}
+              hint="Usually needed when you put down less than 20%."
             />
           </fieldset>
           <CalculatorActions
@@ -173,31 +174,30 @@ export function MortgageCalculator() {
         ) : (
           <>
             <HeroResult
-              label="Estimated monthly payment"
+              label="Your monthly payment"
               value={formatMoney(result.estimatedMonthlyCost)}
-              unit="/month"
+              unit="/ month"
               note={
                 result.status === "no-loan"
-                  ? "All-cash purchase: no mortgage payment. Only entered taxes and fees are included."
+                  ? "You’re paying in full, so there’s no loan. This is just the taxes and fees you entered."
                   : result.hasExtraCosts
-                    ? `Principal & interest ${formatMoney(result.monthlyPrincipalAndInterest)} plus ${formatMoney(result.estimatedMonthlyCost - result.monthlyPrincipalAndInterest)} in taxes, insurance and fees.`
-                    : "Principal and interest only. Add property tax, insurance and fees below for the full monthly cost."
+                    ? `${formatMoney(result.monthlyPrincipalAndInterest)} for the loan, plus ${formatMoney(result.estimatedMonthlyCost - result.monthlyPrincipalAndInterest)} for taxes, insurance and fees.`
+                    : "This is the loan only. Fill in property tax and insurance to see your full monthly cost."
               }
               stats={[
                 { label: "Loan amount", value: formatMoney(result.loanAmount) },
-                ...(result.hasExtraCosts ? [{ label: "Principal & interest", value: formatMoney(result.monthlyPrincipalAndInterest) }] : []),
                 { label: "Total interest", value: formatMoney(result.totalInterest) },
-                { label: "Total principal + interest", value: formatMoney(result.totalCost) },
+                { label: "Total you’ll pay back", value: formatMoney(result.totalCost) },
               ]}
             />
             {result.hasExtraCosts ? (
               <div className="rounded-2xl border border-border bg-card p-5 text-sm shadow-[var(--shadow)]">
-                <p className="font-semibold">Monthly payment breakdown</p>
+                <p className="font-semibold">What’s in your payment</p>
                 <dl className="mt-3 space-y-2">
                   {[
-                    ["Principal & interest", result.monthlyPrincipalAndInterest],
+                    ["Loan payment", result.monthlyPrincipalAndInterest],
                     ["Property tax", result.monthlyPropertyTax],
-                    ["Insurance", result.monthlyInsurance],
+                    ["Home insurance", result.monthlyInsurance],
                     ["HOA", result.monthlyHoa],
                     ["PMI", result.monthlyPmi],
                   ]
@@ -210,7 +210,7 @@ export function MortgageCalculator() {
             ) : null}
             {pmiRange ? (
               <p className="rounded-xl border border-border bg-card p-4 text-sm leading-6 text-muted">
-                Your down payment is under 20%, so a lender will likely add PMI of about {formatMoney(pmiRange.low)}–{formatMoney(pmiRange.high)} a month. Enter a quote in the PMI field to include it.
+                You’re putting down less than 20%, so your lender will likely add PMI of about {formatMoney(pmiRange.low)} to {formatMoney(pmiRange.high)} a month. Enter an amount in the PMI box to include it.
               </p>
             ) : null}
             {result.status === "amortizing" ? (
@@ -224,21 +224,20 @@ export function MortgageCalculator() {
           <>
             {result.years.length ? (
             <ResultDetailSection
-                title="Amortization schedule"
-                kicker={`${result.years.length} years · ${result.months.length} monthly payments`}
-                description="See how each payment is divided between principal and interest and how your remaining loan balance changes over time."
+                title="Payment schedule"
+                description="How much of your payments goes to the loan and to interest, and what you still owe."
                 actions={
                   <>
                     <PeriodModeToggle
-                      label="Amortization period"
+                      label="Show by"
                       value={scheduleMode}
                       onChange={setScheduleMode}
                       options={[{ value: "yearly", label: "Yearly" }, { value: "monthly", label: "Monthly" }]}
                     />
                     <DownloadAction
                       onClick={() =>
-                        downloadCsv("mortgage-amortization.csv", [
-                          [scheduleMode === "yearly" ? "Year" : "Month", "Payment", "Principal", "Interest", "Balance"],
+                        downloadCsv("mortgage-schedule.csv", [
+                          [scheduleMode === "yearly" ? "Year" : "Month", "You pay", "Goes to loan", "Goes to interest", "Still owed"],
                           ...(scheduleMode === "yearly" ? result.years : result.months).map((row) => [
                             row.year,
                             row.payment.toFixed(2),
@@ -262,20 +261,19 @@ export function MortgageCalculator() {
                   </div>
                 ) : null}
                 <ResultDataTable
-                  caption={scheduleMode === "yearly" ? "Yearly amortization schedule" : `Monthly amortization schedule, year ${scheduleYear}`}
+                  caption={scheduleMode === "yearly" ? "Payments by year" : `Payments by month, year ${scheduleYear}`}
                   columns={[
                     { key: "period", label: scheduleMode === "yearly" ? "Year" : "Month" },
-                    { key: "payment", label: "Payment" },
-                    { key: "principal", label: "Principal", tone: "principal" },
-                    { key: "interest", label: "Interest", tone: "interest" },
-                    { key: "balance", label: "Balance" },
+                    { key: "payment", label: "You pay" },
+                    { key: "principal", label: "To the loan", tone: "principal" },
+                    { key: "interest", label: "To interest", tone: "interest" },
+                    { key: "balance", label: "Still owed" },
                   ]}
                   previewCount={scheduleMode === "yearly" ? 4 : undefined}
                   expandLabel={`View all ${result.years.length} years`}
                   collapseLabel="Show fewer years"
                   highlightedKey={focusLabel}
                   onHighlight={setFocusLabel}
-                  note={scheduleMode === "monthly" ? `Showing ${result.months.filter((row) => Math.ceil(row.year / 12) === (Math.min(scheduleYear, result.years.length) || 1)).length} of ${result.months.length} payments` : undefined}
                   rows={(scheduleMode === "yearly"
                     ? result.years
                     : result.months.filter((row) => Math.ceil(row.year / 12) === (Math.min(scheduleYear, result.years.length) || 1))

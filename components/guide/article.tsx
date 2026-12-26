@@ -3,74 +3,57 @@ import { GuideCalculatorCTA } from "@/components/guide/cta";
 import { GuideHeader } from "@/components/guide/header";
 import { GuideProgress } from "@/components/guide/progress";
 import { GuideRelated } from "@/components/guide/related";
-import { GuideSection } from "@/components/guide/section";
 import { GuideSources } from "@/components/guide/sources";
-import { GuideTakeaway } from "@/components/guide/takeaway";
-import { GuideCallout, GuideChecklist, GuideComparison, GuideDefinition, GuideExample, GuideFormula } from "@/components/guide/blocks";
-import { GuideCite } from "@/components/guide/cite";
+import { GuideText } from "@/components/guide/text";
 import { calculators } from "@/lib/calculators/catalog";
-import type { GuideDefinition as GuideDefinitionData } from "@/lib/guides/catalog";
-import { presentationFor, sectionPresentation } from "@/lib/guides/presentation";
+import type { GuideDefinition } from "@/lib/guides/catalog";
 
-export function GuideArticle({ guide }: { guide: GuideDefinitionData }) {
+export function GuideArticle({ guide }: { guide: GuideDefinition }) {
   const calculator = calculators[guide.relatedCalculator];
-  const presentation = presentationFor(guide.slug);
-
   return (
     <div className="guide-page">
       <GuideProgress />
       <GuideHeader guide={guide} calculator={calculator} />
       <div className="guide-layout">
         <article className="guide-article">
-          <GuideTakeaway>{guide.takeaway}</GuideTakeaway>
-          {presentation.opening ? (
-            <GuideSection id={presentation.opening.id} heading={presentation.opening.heading} kicker={presentation.opening.kicker}>
-              {presentation.opening.comparison ? <GuideComparison columns={presentation.opening.comparison.columns} /> : null}
-            </GuideSection>
-          ) : null}
+          <aside className="guide-takeaway" aria-labelledby="guide-answer-label">
+            <p id="guide-answer-label" className="guide-kicker">The short answer</p>
+            <p>{guide.answer}</p>
+          </aside>
           <div className="guide-body">
-            {guide.sections.map((section) => {
-              const visual = sectionPresentation(guide.slug, section);
-              const paragraphs = section.body.split("\n\n");
-              return (
-                <GuideSection
-                  key={section.id}
-                  id={section.id}
-                  heading={section.heading}
-                  kicker={visual.kicker}
-                  yearSpecific={section.tone === "year-specific"}
-                >
-                  {visual.definitions?.map((definition) => (
-                    <GuideDefinition key={definition.term} {...definition} />
-                  ))}
-                  {visual.comparison ? <GuideComparison columns={visual.comparison.columns} /> : null}
-                  {paragraphs.map((paragraph, index) => (
-                    <p key={index} className="guide-prose">
-                      {paragraph}
-                      {index === paragraphs.length - 1 && section.sources?.length ? <GuideCite sources={section.sources} /> : null}
-                    </p>
-                  ))}
-                  {visual.formula ? <GuideFormula {...visual.formula} /> : null}
-                  {visual.example ? <GuideExample {...visual.example} /> : null}
-                  {visual.callouts?.map((callout) => (
-                    <GuideCallout key={callout.body} tone={callout.tone}>
-                      {callout.body}
-                    </GuideCallout>
-                  ))}
-                  {visual.checklist ? <GuideChecklist {...visual.checklist} /> : null}
-                  {section.exhibits?.map((id) => (
-                    <GuideExhibit key={id} id={id} />
-                  ))}
-                </GuideSection>
-              );
-            })}
+            {guide.sections.map((section) => (
+              <section key={section.id} id={section.id} data-guide-section={section.id} className="guide-section">
+                <h2>{section.heading}</h2>
+                <GuideText>{section.body}</GuideText>
+                {section.compare ? (
+                  <div className="guide-comparison" data-count={section.compare.length}>
+                    {section.compare.map((column) => (
+                      <article key={column.title}>
+                        <h3>{column.title}</h3>
+                        <ul>
+                          {column.points.map((point) => (
+                            <li key={point}>{point}</li>
+                          ))}
+                        </ul>
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
+                {section.figures ? (
+                  <dl className="guide-metrics">
+                    {section.figures.map((figure) => (
+                      <div key={figure.label}>
+                        <dt>{figure.label}</dt>
+                        <dd>{figure.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+                {section.exhibit ? <GuideExhibit id={section.exhibit} /> : null}
+              </section>
+            ))}
           </div>
-          <GuideCalculatorCTA
-            calculator={calculator}
-            steps={presentation.exercise.steps}
-            notice={presentation.exercise.notice}
-            extraCalculators={guide.calculatorAssociations.filter((slug) => slug !== guide.relatedCalculator)}
-          />
+          <GuideCalculatorCTA guide={guide} calculator={calculator} />
           <GuideSources sourceIds={guide.sourceIds} />
         </article>
         <GuideRelated slugs={guide.relatedGuides} />
