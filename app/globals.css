@@ -1222,7 +1222,7 @@ button { min-width: 44px; }
   .chart-stage[data-chart-kind="horizontal"] { height: 260px; }
   .result-detail-actions { margin-left: 0; width: 100%; }
   .guide-table th,
-  .guide-table td { padding: 10px 8px; }
+  .guide-table td { padding: 10px 6px; }
   .guide-exhibit { padding: 16px; }
   .result-table .num { white-space: normal; }
   .result-table th, .result-table td { padding: 10px 5px; }
