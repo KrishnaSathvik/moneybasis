@@ -1,7 +1,8 @@
 import type { GuideContent } from '../types';
+import { AVERAGE_MORTGAGE_RATE as rate30, AVERAGE_15_YEAR_RATE as rate15, AVERAGE_MORTGAGE_RATE_DATE as rateDate } from '@/lib/rates';
 import { money as m, about as a, time as t, count as n } from '../numbers';
 
-const loan = { homePrice: 400000, downPayment: 80000, annualRatePercent: 6.5, termYears: 30, annualPropertyTax: 0, annualInsurance: 0, monthlyHoa: 0, monthlyPmi: 0 };
+const loan = { homePrice: 400000, downPayment: 80000, annualRatePercent: rate30, termYears: 30, annualPropertyTax: 0, annualInsurance: 0, monthlyHoa: 0, monthlyPmi: 0 };
 
 export const homeGuides: GuideContent[] = [
 {
@@ -16,7 +17,7 @@ export const homeGuides: GuideContent[] = [
   relatedGuides: ['15-vs-30-year-mortgage', 'loan-prepayments', 'how-much-house-can-i-afford'],
   ogHeadline: 'Where your mortgage payment goes', ogSubheadline: 'Mostly interest at first, mostly your loan at the end.', fixtureIds: ['mortgage'],
   sections: [
-    { id: 'example', heading: 'Example: a $320,000 loan at 6.5%', body: `Say you buy a $400,000 home and put $80,000 down. You borrow $320,000 for 30 years at 6.5%. Your loan payment is ${m('mortgage.payment')} a month.
+    { id: 'example', heading: `Example: a $320,000 loan at ${rate30}%`, body: `Say you buy a $400,000 home and put $80,000 down. You borrow $320,000 for 30 years at ${rate30}%. Your loan payment is ${m('mortgage.payment')} a month.
 
 In the first month, ${m('mortgage.firstInterest')} of that is interest. Only ${m('mortgage.firstPrincipal')} pays down the loan.
 
@@ -60,7 +61,7 @@ Use the interest rate when you work out your payment. Use the APR to compare off
 Some of your mortgage payment does come back to you. It pays down the loan, so you own more of the home. Tax, insurance, repairs and interest don’t come back.
 
 Renters pay rent and a little for renters insurance. They also keep their down payment, and can save or invest it.`, sources: ['housing'] },
-    { id: 'example', heading: 'Example: a $400,000 home or $2,200 rent', body: `You could buy a $400,000 home with 20% down at 7.21%. The loan is ${m('rent.mortgage')} a month. With tax, insurance and repairs, owning costs about ${m('rent.own')} a month at first.
+    { id: 'example', heading: 'Example: a $400,000 home or $2,200 rent', body: `You could buy a $400,000 home with 20% down at ${rate30}%. The loan is ${m('rent.mortgage')} a month. With tax, insurance and repairs, owning costs about ${m('rent.own')} a month at first.
 
 Or you could rent for $2,200, invest the down payment, and invest what you save each month.
 
@@ -80,7 +81,7 @@ The example also assumes the renter really does invest the money they save. If y
 
 Some things aren’t about money, like being free to move or being able to paint the walls. Those count too.` },
   ],
-  tryIt: { homePrice: 400000, downPaymentPercent: 20, mortgageRatePercent: 7.21, loanTermYears: 30, annualPropertyTax: 4800, annualInsurance: 2000, annualMaintenance: 4000, closingCostPercent: 3, sellingCostPercent: 6, appreciationPercent: 3, monthlyRent: 2200, rentIncreasePercent: 3.5, monthlyRenterInsurance: 20, investmentReturnPercent: 7, yearsToStay: 10 },
+  tryIt: { homePrice: 400000, downPaymentPercent: 20, mortgageRatePercent: rate30, loanTermYears: 30, annualPropertyTax: 4800, annualInsurance: 2000, annualMaintenance: 4000, closingCostPercent: 3, sellingCostPercent: 6, appreciationPercent: 3, monthlyRent: 2200, rentIncreasePercent: 3.5, monthlyRenterInsurance: 20, investmentReturnPercent: 7, yearsToStay: 10 },
 },
 {
   slug: 'how-much-house-can-i-afford',
@@ -98,9 +99,9 @@ Some things aren’t about money, like being free to move or being able to paint
     { id: 'monthly-first', heading: 'Start with a monthly number', body: `Look at your take-home pay and your other bills. Decide how much you can put toward housing and still save a little and handle a surprise.
 
 The 28% rule gives you a first guess. It doesn’t know about your child care, car loan or student debt, so your own budget is the better test.` },
-    { id: 'example', heading: 'Example: a $10,000 a month household', body: `This household earns $10,000 a month before tax. The 28% rule points to about ${m('afford.cap')} a month for housing. They have 10% to put down, and the rate is 6.5% for 30 years.
+    { id: 'example', heading: 'Example: a $10,000 a month household', body: `This household earns $10,000 a month before tax. The 28% rule points to about ${m('afford.cap')} a month for housing. They have 10% to put down, and the rate is ${rate30}% for 30 years.
 
-The $350,000 home fits, at ${m('afford.total350')} a month. The $400,000 home doesn’t. Its loan payment alone would fit, but tax, insurance and PMI add another $700.`, exhibit: 'afford' },
+The $350,000 home just fits, at ${m('afford.total350')} a month. The $400,000 home doesn’t. Its loan payment alone would fit, but tax, insurance and PMI add another $700.`, exhibit: 'afford' },
     { id: 'full-cost', heading: 'What to add to the loan payment', body: `**Property tax.** It varies a lot from place to place. Look up the real bill for the home you’re looking at. The example uses 1.2% of the price a year.
 
 **Home insurance.** Get a quote before you buy. The example uses $1,800 a year.
@@ -115,7 +116,7 @@ The $350,000 home fits, at ${m('afford.total350')} a month. The $400,000 home do
 **Look where taxes are lower.** The same price can cost hundreds less a month in another town.` },
     { id: 'up-front', heading: 'Don’t forget the up-front costs', body: `The down payment isn’t all you pay on day one. Closing costs are often 2% to 5% of the price. Moving and furniture come on top of that.` },
   ],
-  tryIt: { homePrice: 350000, downPayment: 35000, annualRatePercent: 6.5, termYears: 30, annualPropertyTax: 4200, annualInsurance: 1800, monthlyHoa: 0, monthlyPmi: 131.25 },
+  tryIt: { homePrice: 350000, downPayment: 35000, annualRatePercent: rate30, termYears: 30, annualPropertyTax: 4200, annualInsurance: 1800, monthlyHoa: 0, monthlyPmi: 131.25 },
 },
 {
   slug: '15-vs-30-year-mortgage',
@@ -130,12 +131,12 @@ The $350,000 home fits, at ${m('afford.total350')} a month. The $400,000 home do
   ogHeadline: 'Half the time, far less interest', ogSubheadline: 'One $320,000 loan, three ways to pay it off.',
   fixtureIds: ['mortgage', 'term-15', 'term-30-extra'],
   sections: [
-    { id: 'example', heading: 'Example: a $320,000 loan', body: `Say the 30-year loan is 6.5% and the 15-year loan is 5.75%. Shorter loans usually come with a lower rate.
+    { id: 'example', heading: 'Example: a $320,000 loan', body: `Say the 30-year loan is ${rate30}% and the 15-year loan is ${rate15}%, the averages on ${rateDate}. Shorter loans usually come with a lower rate.
 
-The 15-year payment is about $635 higher each month. In return, you save about $250,000 in interest and you’re done 15 years sooner.`, exhibit: 'term' },
+The 15-year payment is about ${m('term.more15')} higher each month. In return, you save about ${a('term.saved15')} in interest and you’re done 15 years sooner.`, exhibit: 'term' },
     { id: 'why', heading: 'Why the 15-year loan costs so much less', body: `You pay interest on what you still owe. With a bigger payment, the balance drops faster, so there’s less to charge interest on. The lower rate helps too.
 
-After 10 years, the 30-year loan in this example still has about $271,000 left. The 15-year loan has about $138,000 left.`, sources: ['mortgage'] },
+After 10 years, the 30-year loan in this example still has about ${a('term.left30')} left. The 15-year loan has about ${a('term.left15')} left.`, sources: ['mortgage'] },
     { id: 'middle-option', heading: 'The middle option: pay a 30-year loan faster', body: `Take the 30-year loan, but pay the 15-year amount. In this example you’d be done in ${t('term.months30x')} and pay about ${a('term.int30x')} in interest.
 
 That’s more than the real 15-year loan, because the rate is higher. But if money gets tight, you can drop back to the lower payment. With a 15-year loan you can’t.
@@ -146,6 +147,6 @@ Ask your lender two things first. Does extra money go to the principal? Is there
       { title: '30 years may fit if', points: ['The higher payment would be a stretch', 'Your income goes up and down', 'You have credit card debt to pay off first'] },
     ] },
   ],
-  tryIt: { ...loan, annualRatePercent: 5.75, termYears: 15 },
+  tryIt: { ...loan, annualRatePercent: rate15, termYears: 15 },
 },
 ];

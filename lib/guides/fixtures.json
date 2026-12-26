@@ -2,11 +2,11 @@
   "generatedBy": "scripts/generate-guide-fixtures.py",
   "basis": "Python Decimal precision 50; independent inputs and arithmetic; no production imports.",
   "values": {
-    "mortgage.payment": 2022.617675177484,
-    "mortgage.firstInterest": 1733.3333333333333,
-    "mortgage.firstPrincipal": 289.2843418441506,
-    "mortgage.totalInterest": 408142.3630638942,
-    "mortgage.totalCost": 2772.6176751774838,
+    "mortgage.payment": 2174.288945503742,
+    "mortgage.firstInterest": 1922.6666666666667,
+    "mortgage.firstPrincipal": 251.62227883707524,
+    "mortgage.totalInterest": 462744.0203813471,
+    "mortgage.totalCost": 2924.288945503742,
     "compound.lump": 16288.946267774414,
     "compound.total": 300850.71840257855,
     "compound.contributed": 130000.0,
@@ -43,17 +43,21 @@
     "real.target": 13439.16379344122,
     "apy.nominal5": 4.888948540377962,
     "apy.effective12": 12.682503013196973,
-    "afford.pi300": 1706.5836634310022,
-    "afford.total300": 2269.083663431002,
-    "afford.pi350": 1991.0142740028357,
-    "afford.total350": 2622.264274002836,
-    "afford.pi400": 2275.4448845746692,
-    "afford.total400": 2975.4448845746692,
+    "afford.pi300": 1834.5562977687823,
+    "afford.total300": 2397.0562977687823,
+    "afford.pi350": 2140.3156807302457,
+    "afford.total350": 2771.5656807302457,
+    "afford.pi400": 2446.0750636917096,
+    "afford.total400": 3146.0750636917096,
     "afford.cap": 2800.0,
-    "term.pay15": 2657.312278462931,
-    "term.int15": 158316.21012332753,
-    "term.int30x": 199644.32943449842,
-    "term.months30x": 196.0,
+    "term.pay15": 2803.4003797703567,
+    "term.int15": 184612.06835866423,
+    "term.int30x": 221850.9732794158,
+    "term.months30x": 194.0,
+    "term.more15": 629.1114342666149,
+    "term.saved15": 278131.9520226829,
+    "term.left30": 275941.0358772351,
+    "term.left15": 142969.85732944036,
     "retireNeed.target3.5": 1028571.4285714285,
     "retireNeed.target4": 900000.0,
     "retireNeed.target5": 720000.0,
@@ -97,15 +101,15 @@
         {
           "homePrice": 400000,
           "downPayment": 80000,
-          "annualRatePercent": 6.5,
+          "annualRatePercent": 7.21,
           "termYears": 30
         }
       ],
       "expected": {
-        "monthlyPayment": 2022.617675177484,
-        "totalInterest": 408142.3630638942,
-        "months.0.interest": 1733.3333333333333,
-        "months.0.principal": 289.2843418441506,
+        "monthlyPayment": 2174.288945503742,
+        "totalInterest": 462744.0203813471,
+        "months.0.interest": 1922.6666666666667,
+        "months.0.principal": 251.62227883707524,
         "months.last.balance": 0
       },
       "tolerance": 0.01,
@@ -921,7 +925,7 @@
         {
           "homePrice": 300000,
           "downPayment": 30000,
-          "annualRatePercent": 6.5,
+          "annualRatePercent": 7.21,
           "termYears": 30,
           "annualPropertyTax": 3600.0,
           "annualInsurance": 1800,
@@ -929,8 +933,8 @@
         }
       ],
       "expected": {
-        "monthlyPayment": 1706.5836634310022,
-        "estimatedMonthlyCost": 2269.083663431002
+        "monthlyPayment": 1834.5562977687823,
+        "estimatedMonthlyCost": 2397.0562977687823
       },
       "tolerance": 0.01,
       "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
@@ -947,7 +951,7 @@
         {
           "homePrice": 350000,
           "downPayment": 35000,
-          "annualRatePercent": 6.5,
+          "annualRatePercent": 7.21,
           "termYears": 30,
           "annualPropertyTax": 4200.0,
           "annualInsurance": 1800,
@@ -955,8 +959,8 @@
         }
       ],
       "expected": {
-        "monthlyPayment": 1991.0142740028357,
-        "estimatedMonthlyCost": 2622.264274002836
+        "monthlyPayment": 2140.3156807302457,
+        "estimatedMonthlyCost": 2771.5656807302457
       },
       "tolerance": 0.01,
       "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
@@ -973,7 +977,7 @@
         {
           "homePrice": 400000,
           "downPayment": 40000,
-          "annualRatePercent": 6.5,
+          "annualRatePercent": 7.21,
           "termYears": 30,
           "annualPropertyTax": 4800.0,
           "annualInsurance": 1800,
@@ -981,8 +985,8 @@
         }
       ],
       "expected": {
-        "monthlyPayment": 2275.4448845746692,
-        "estimatedMonthlyCost": 2975.4448845746692
+        "monthlyPayment": 2446.0750636917096,
+        "estimatedMonthlyCost": 3146.0750636917096
       },
       "tolerance": 0.01,
       "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
@@ -999,17 +1003,17 @@
         {
           "homePrice": 400000,
           "downPayment": 80000,
-          "annualRatePercent": 5.75,
+          "annualRatePercent": 6.59,
           "termYears": 15
         }
       ],
       "expected": {
-        "monthlyPayment": 2657.312278462931,
-        "totalInterest": 158316.21012332753,
+        "monthlyPayment": 2803.4003797703567,
+        "totalInterest": 184612.06835866423,
         "months.last.balance": 0
       },
       "tolerance": 0.01,
-      "basis": "Discounted-payment formula at 5.75% / 12 over 180 months; interest summed from the monthly ledger.",
+      "basis": "Discounted-payment formula at 6.59% / 12 over 180 months; interest summed from the monthly ledger.",
       "sources": [
         "mortgage"
       ],
@@ -1020,15 +1024,15 @@
       "function": "simulateLoan",
       "args": [
         320000,
-        6.5,
-        2657.312278462931
+        7.21,
+        2803.4003797703567
       ],
       "expected": {
-        "months": 196,
-        "interest": 199644.32943449842
+        "months": 194,
+        "interest": 221850.9732794158
       },
       "tolerance": 0.01,
-      "basis": "30-year loan at 6.5% paid with the 15-year payment amount; final payment capped at the amount due.",
+      "basis": "30-year loan at 7.21% paid with the 15-year payment amount; final payment capped at the amount due.",
       "sources": [
         "mortgage",
         "recast"
@@ -1466,23 +1470,23 @@
       "rows": [
         [
           1,
-          3576.7215006719534,
-          20694.690601457853
+          3121.273825948955,
+          22970.19352009595
         ],
         [
           10,
-          6410.055454251065,
-          17861.356647878743
+          5960.769394146261,
+          20130.69795189864
         ],
         [
           20,
-          12257.203889839499,
-          12014.208212290308
+          12231.837683295287,
+          13859.629662749616
         ],
         [
           30,
-          23438.026124635155,
-          833.3859774946532
+          25100.42634050127,
+          991.0410055436317
         ]
       ],
       "formats": [
@@ -1511,24 +1515,24 @@
       "rows": [
         [
           "$300k",
-          1706.5836634310022,
+          1834.5562977687823,
           450.0,
           112.5,
-          2269.083663431002
+          2397.0562977687823
         ],
         [
           "$350k",
-          1991.0142740028357,
+          2140.3156807302457,
           500.0,
           131.25,
-          2622.264274002836
+          2771.5656807302457
         ],
         [
           "$400k",
-          2275.4448845746692,
+          2446.0750636917096,
           550.0,
           150.0,
-          2975.4448845746692
+          3146.0750636917096
         ]
       ],
       "formats": [
@@ -1551,27 +1555,27 @@
       "columns": [
         "Loan",
         "Monthly payment",
-        "Paid off in",
+        "Done in",
         "Total interest"
       ],
       "rows": [
         [
-          "30 years",
-          2022.617675177484,
-          "30 years",
-          408142.3630638942
+          "30-year",
+          2174.288945503742,
+          "30\u00a0years",
+          462744.0203813471
         ],
         [
-          "15 years",
-          2657.312278462931,
-          "15 years",
-          158316.21012332753
+          "15-year",
+          2803.4003797703567,
+          "15\u00a0years",
+          184612.06835866423
         ],
         [
-          "30 years, paying the 15-year amount",
-          2657.312278462931,
-          "16 years 4 months",
-          199644.32943449842
+          "30-year, paid faster",
+          2803.4003797703567,
+          "16\u00a0years 2\u00a0months",
+          221850.9732794158
         ]
       ],
       "formats": [

@@ -297,18 +297,10 @@ export function DebtSnowballCalculator() {
                 })}</ol>
                 {!result.payoffOrder.length && <p>None of these debts gets paid off at this amount.</p>}
               </div>
+              {result.series.length > 1 ? <DebtMonthlyBalances series={result.series} /> : null}
             </ResultDetailSection>
           </>
         )
-      }
-      analysis={
-        result && result.series.length > 1 ? (
-          <ResultDetailSection
-            title="What you’ll still owe each month"
-          >
-            <DebtMonthlyBalances series={result.series} />
-          </ResultDetailSection>
-        ) : null
       }
     />
   );
@@ -322,7 +314,7 @@ function DebtMonthlyBalances({ series }: { series: { month: number; total: numbe
   if (!open) {
     return (
       <button type="button" className="expand-action" aria-expanded={false} onClick={() => setOpen(true)}>
-        Show months
+        See what you’ll owe each month
       </button>
     );
   }

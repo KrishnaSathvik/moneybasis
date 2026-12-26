@@ -15,6 +15,8 @@ def exhibit(id, title, columns, rows, formats, case_ids, kind='table', series=No
     """case_ids name the checked cases these numbers come from."""
     exhibits[id] = dict(title=title, columns=columns, rows=rows, formats=formats, kind=kind, series=series or [], caseIds=case_ids)
 def number(x): return float(x)
+# Freddie Mac weekly survey averages, December 24, 2026. RATE30 matches lib/rates.ts.
+RATE30,RATE15=7.21,6.59
 def pv_payment(principal, percent, months):
     r = D(str(percent))/1200
     return D(principal)/sum((1+r)**(-m) for m in range(1, months+1))
@@ -22,15 +24,15 @@ def fv(principal, deposit, percent, months):
     r = D(str(percent))/1200
     return D(principal)*(1+r)**months+D(deposit)*sum((1+r)**k for k in range(months))
 # Mortgage: discounted present value determines payment; monthly ledger is a separate check.
-pay=pv_payment(320000,6.5,360); bal=D(320000); months=[]; annual=[]
+pay=pv_payment(320000,RATE30,360); bal=D(320000); months=[]; annual=[]
 for n in range(1,361):
-    interest=bal*D('6.5')/1200; paid=min(pay,bal+interest); principal=paid-interest; bal-=principal
+    interest=bal*D(str(RATE30))/1200; paid=min(pay,bal+interest); principal=paid-interest; bal-=principal
     if abs(bal)<D('1e-35'): bal=D(0)
     months.append([n,paid,principal,interest,bal])
     if n%12==0:
         annual.append([n//12,sum(x[2] for x in months[-12:]),sum(x[3] for x in months[-12:]),bal])
 val('mortgage.payment',pay);val('mortgage.firstInterest',months[0][3]);val('mortgage.firstPrincipal',months[0][2]);val('mortgage.totalInterest',sum(x[3] for x in months));val('mortgage.totalCost',pay+750)
-case('mortgage','calculateMortgage',[dict(homePrice=400000,downPayment=80000,annualRatePercent=6.5,termYears=30)],dict(monthlyPayment=pay,totalInterest=values['mortgage.totalInterest'],**{'months.0.interest':months[0][3],'months.0.principal':months[0][2],'months.last.balance':0}), 'Payment = principal / sum of discounted monthly unit payments; interest uses opening balance × note rate / 12.', ['mortgage','apr'])
+case('mortgage','calculateMortgage',[dict(homePrice=400000,downPayment=80000,annualRatePercent=RATE30,termYears=30)],dict(monthlyPayment=pay,totalInterest=values['mortgage.totalInterest'],**{'months.0.interest':months[0][3],'months.0.principal':months[0][2],'months.last.balance':0}), 'Payment = principal / sum of discounted monthly unit payments; interest uses opening balance × note rate / 12.', ['mortgage','apr'])
 # Investment series use direct geometric sums, not a mutable monthly production loop.
 rows=[]
 for year in range(0,21,5):
@@ -131,21 +133,23 @@ def loan_sim(balance, percent, payment):
 # Affordability: full monthly housing cost at three prices, 10% down.
 afford_rows=[]
 for price in [300000,350000,400000]:
-    down=price//10;loan=price-down;pi=pv_payment(loan,'6.5',360)
+    down=price//10;loan=price-down;pi=pv_payment(loan,RATE30,360)
     tax=D(price)*D('0.012');ins=D(1800);pmi=D(loan)*D('0.005')/12
     total=pi+tax/12+ins/12+pmi
     afford_rows.append([f'${price//1000}k',pi,tax/12+ins/12,pmi,total])
     val(f'afford.pi{price//1000}',pi);val(f'afford.total{price//1000}',total)
-    case(f'afford-{price//1000}','calculateMortgage',[dict(homePrice=price,downPayment=down,annualRatePercent=6.5,termYears=30,annualPropertyTax=float(tax),annualInsurance=1800,monthlyPmi=float(pmi))],dict(monthlyPayment=pi,estimatedMonthlyCost=total),'Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.',['housing','pmi'])
+    case(f'afford-{price//1000}','calculateMortgage',[dict(homePrice=price,downPayment=down,annualRatePercent=RATE30,termYears=30,annualPropertyTax=float(tax),annualInsurance=1800,monthlyPmi=float(pmi))],dict(monthlyPayment=pi,estimatedMonthlyCost=total),'Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.',['housing','pmi'])
 val('afford.cap',2800)
 # 15 vs 30 years on the same $320,000 loan.
-pay15=pv_payment(320000,'5.75',180);_,int15,_=loan_sim(320000,'5.75',pay15)
-n30x,int30x,_=loan_sim(320000,'6.5',pay15)
+pay15=pv_payment(320000,RATE15,180);_,int15,_=loan_sim(320000,RATE15,pay15)
+n30x,int30x,_=loan_sim(320000,RATE30,pay15)
 val('term.pay15',pay15);val('term.int15',int15);val('term.int30x',int30x);val('term.months30x',n30x)
-case('term-15','calculateMortgage',[dict(homePrice=400000,downPayment=80000,annualRatePercent=5.75,termYears=15)],dict(monthlyPayment=pay15,totalInterest=int15,**{'months.last.balance':0}),'Discounted-payment formula at 5.75% / 12 over 180 months; interest summed from the monthly ledger.',['mortgage'])
-case('term-30-extra','simulateLoan',[320000,6.5,float(pay15)],dict(months=n30x,interest=int30x),'30-year loan at 6.5% paid with the 15-year payment amount; final payment capped at the amount due.',['mortgage','recast'])
+case('term-15','calculateMortgage',[dict(homePrice=400000,downPayment=80000,annualRatePercent=RATE15,termYears=15)],dict(monthlyPayment=pay15,totalInterest=int15,**{'months.last.balance':0}),f'Discounted-payment formula at {RATE15}% / 12 over 180 months; interest summed from the monthly ledger.',['mortgage'])
+case('term-30-extra','simulateLoan',[320000,RATE30,float(pay15)],dict(months=n30x,interest=int30x),f'30-year loan at {RATE30}% paid with the 15-year payment amount; final payment capped at the amount due.',['mortgage','recast'])
 def bal_after(principal,percent,payment,months):
     r=D(str(percent))/1200;return max(D(0),D(principal)*(1+r)**months-D(payment)*sum((1+r)**k for k in range(months)))
+val('term.more15',pay15-pay);val('term.saved15',D(values['mortgage.totalInterest'])-int15)
+val('term.left30',bal_after(320000,RATE30,pay,120));val('term.left15',bal_after(320000,RATE15,pay15,120))
 # Retirement need: income gap divided by an initial withdrawal rate, then a projection.
 rt_rows=[[r,D(36000)/(D(str(r))/100)] for r in ['3.5','4','5']]
 for r,t in rt_rows: val(f'retireNeed.target{r}',t)
@@ -162,9 +166,9 @@ val('emergency.dep12',plan[0][3]);val('emergency.dep24',plan[1][3]);val('emergen
 # 50/30/20: compare a guideline split with an actual plan.
 case('budget-503020','calculateBudget',[dict(monthlyIncome=5000,categories=[dict(name='Needs',amount=2900),dict(name='Wants',amount=1350),dict(name='Savings and extra debt payments',amount=750)])],dict(expenses=5000,surplus=0),'2900 + 1350 + 750 = 5000; every dollar assigned.',['budget'])
 # Rent or buy with everyday numbers: a separate month-by-month run of both paths.
-rv=dict(homePrice=400000,downPaymentPercent=20,mortgageRatePercent=7.21,loanTermYears=30,annualPropertyTax=4800,annualInsurance=2000,annualMaintenance=4000,closingCostPercent=3,sellingCostPercent=6,appreciationPercent=3,monthlyRent=2200,rentIncreasePercent=3.5,monthlyRenterInsurance=20,investmentReturnPercent=7,yearsToStay=10)
+rv=dict(homePrice=400000,downPaymentPercent=20,mortgageRatePercent=RATE30,loanTermYears=30,annualPropertyTax=4800,annualInsurance=2000,annualMaintenance=4000,closingCostPercent=3,sellingCostPercent=6,appreciationPercent=3,monthlyRent=2200,rentIncreasePercent=3.5,monthlyRenterInsurance=20,investmentReturnPercent=7,yearsToStay=10)
 def rent_or_buy(years,first_rent=2200):
-    r=D('7.21')/1200;pay=pv_payment(320000,'7.21',360);owed=D(320000);buyer=D(0);renter=D(92000);g=D(7)/1200;spent_buy=D(92000);spent_rent=D(0)
+    r=D(str(RATE30))/1200;pay=pv_payment(320000,RATE30,360);owed=D(320000);buyer=D(0);renter=D(92000);g=D(7)/1200;spent_buy=D(92000);spent_rent=D(0)
     for month in range(years*12):
         y=month//12;up=D('1.03')**y
         own=pay+D(10800)/12*up;rent=D(first_rent)*D('1.035')**y+20
@@ -200,7 +204,7 @@ for payment in [150,200,250]:
 # ---- Charts and tables shown in the guides. ----
 exhibit('mortgage','What each year’s payments cover',['Year','To the loan','To interest'],[[r[0],r[1],r[2]] for r in annual if r[0] in [1,10,20,30]],['number','money','money'],['mortgage'],'stacked',[1,2])
 exhibit('afford','Full monthly cost at three home prices',['Home price','Loan payment','Tax and insurance','PMI','Total'],afford_rows,['text','money','money','money','money'],['afford-300','afford-350','afford-400'])
-exhibit('term','The same $320,000 loan, three ways',['Loan','Monthly payment','Paid off in','Total interest'],[['30 years',values['mortgage.payment'],'30 years',values['mortgage.totalInterest']],['15 years',pay15,'15 years',int15],['30 years, paying the 15-year amount',pay15,f'{n30x//12} years {n30x%12} months',int30x]],['text','money','text','money'],['mortgage','term-15','term-30-extra'])
+exhibit('term','The same $320,000 loan, three ways',['Loan','Monthly payment','Done in','Total interest'],[['30-year',values['mortgage.payment'],'30\u00a0years',values['mortgage.totalInterest']],['15-year',pay15,'15\u00a0years',int15],['30-year, paid faster',pay15,f'{n30x//12}\u00a0years {n30x%12}\u00a0months',int30x]],['text','money','text','money'],['mortgage','term-15','term-30-extra'])
 exhibit('rent-buy','What you’d have after selling, or renting and investing',['Years','If you buy','If you rent'],rent_rows,['number','money','money'],[f'rent-real-{y}' for y in [3,5,10,20,30]],'line',[1,2])
 exhibit('compound','$10,000 plus $500 a month at 7%',['Year','You put in','Total'],[[r[0],r[1],r[3]] for r in compound_rows],['number','money','money'],['compound-monthly'],'line',[1,2])
 exhibit('savings-zero','Saving the last $9,000',['Time','Each month'],[['1 year',750],['2 years',375],['3 years',250]],['text','money'],['savings-zero-1','savings-zero-2','savings-zero-3'])

@@ -1,3 +1,4 @@
+import { AVERAGE_15_YEAR_RATE, AVERAGE_MORTGAGE_RATE } from '@/lib/rates';
 import { describe, expect, it } from 'vitest';
 import { guideList, guideCategories, getGuide } from '@/lib/guides/catalog';
 import { calculatorList, calculators } from '@/lib/calculators/catalog';
@@ -65,8 +66,16 @@ for (const guide of guideList) describe(guide.slug, () => {
 });
 
 it('gives every calculator a guide', () => { for (const calculator of calculatorList) expect(guideList.some((guide) => guide.relatedCalculator === calculator.slug), calculator.slug).toBe(true); });
+it('uses the same mortgage rate in the guides and the calculators', () => {
+  const rates = fixtures.cases.filter((item) => /^(mortgage|afford-|term-15|rent-real)/.test(item.id)).map((item) => {
+    const input = item.args[0] as { annualRatePercent?: number; mortgageRatePercent?: number };
+    return [item.id, input.annualRatePercent ?? input.mortgageRatePercent];
+  });
+  expect(rates.length).toBeGreaterThan(9);
+  for (const [id, rate] of rates) expect(rate, String(id)).toBe(id === 'term-15' ? AVERAGE_15_YEAR_RATE : AVERAGE_MORTGAGE_RATE);
+});
 it('shows whole dollars in charts and tables', () => {
-  expect(formatGuideCell(fixtures.values['mortgage.payment'], 'money')).toBe('$2,023');
+  expect(formatGuideCell(fixtures.values['mortgage.payment'], 'money')).toBe('$2,174');
   expect(formatGuideCell(-240000, 'money')).toBe('-$240,000');
 });
 it('gives every guide card its numbers', () => {
